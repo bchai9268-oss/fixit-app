@@ -199,6 +199,7 @@ test("ships the complete repair customer-experience workflow", async () => {
   assert.match(repairs, /input\.priority/);
   assert.match(status, /customer-quote-card|digital-warranty|customer-review-card|repair-evidence-card/);
   assert.match(dashboard, /รูปก่อน–หลังซ่อม|อะไหล่ที่เปลี่ยน|ติดตั้งเป็นเมนูหลัก|ตรวจสอบและเผยแพร่รีวิว/);
+  assert.match(dashboard, /ราคาต่อชิ้น \(บาท\)|รับประกัน \(วัน\)|ลบอะไหล่รายการนี้/);
   assert.match(repairs, /respondToQuote|ensureWarranty|createReview|moderateReview/);
   assert.match(status, /job\.status==="completed"&&job\.paymentStatus==="paid"/);
   assert.match(repairs, /repair\.status !== "completed" \|\| repair\.paymentStatus !== "paid"/);
