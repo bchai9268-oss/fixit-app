@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import "./globals.css";
 
-const themeInitScript = `(()=>{try{const key="fixit-theme";const saved=localStorage.getItem(key);const preference=saved==="light"||saved==="dark"?saved:"system";const resolved=preference==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):preference;document.documentElement.dataset.theme=resolved;document.documentElement.style.colorScheme=resolved}catch{}})()`;
+const themeInitScript = `(()=>{try{const saved=localStorage.getItem("fixit-theme");const theme=saved==="dark"?"dark":"light";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme}catch{}})()`;
 
 const title = "FixIt Online | แจ้งซ่อมและติดตามสถานะออนไลน์";
 const description = "แจ้งซ่อมโทรศัพท์และคอมพิวเตอร์ ประเมินอาการ ติดตามสถานะ และจัดการคิวงานซ่อมออนไลน์";

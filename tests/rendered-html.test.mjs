@@ -37,7 +37,7 @@ test("provides a functional Thai and English language toggle", async () => {
   assert.match(payment, /Pay your repair fee securely/);
 });
 
-test("provides a persistent system, light, and dark theme", async () => {
+test("provides a persistent light and dark theme", async () => {
   const [layout, hook, toggle, css, home, wizard, status, payment, admin, login, setup] = await Promise.all([
     readFile(new URL("../app/layout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/useTheme.ts", import.meta.url), "utf8"),
@@ -51,8 +51,9 @@ test("provides a persistent system, light, and dark theme", async () => {
     readFile(new URL("../app/admin/AdminLogin.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/setup/page.tsx", import.meta.url), "utf8"),
   ]);
-  assert.match(hook, /fixit-theme|prefers-color-scheme: dark|localStorage/);
-  assert.match(toggle, /"system"|"light"|"dark"|ThemeToggle/);
+  assert.match(hook, /fixit-theme|"light" \| "dark"|localStorage/);
+  assert.doesNotMatch(hook + toggle + layout, /prefers-color-scheme|System theme|ตามระบบ|AUTO/);
+  assert.match(toggle, /nextTheme|"LIGHT"|"DARK"|ThemeToggle/);
   assert.match(layout, /themeInitScript|suppressHydrationWarning/);
   assert.match(css, /html\[data-theme="dark"\]|theme-toggle/);
   for (const page of [home, wizard, status, payment, admin, login, setup]) assert.match(page, /ThemeToggle/);
