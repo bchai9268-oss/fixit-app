@@ -3,6 +3,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useLanguage } from "./useLanguage";
+import ThemeToggle from "./ThemeToggle";
 
 type PublicReview = { id:string; rating:number; comment:string|null; createdAt:number; customerName:string; deviceModel:string };
 
@@ -77,7 +78,7 @@ export default function HomeClient() {
     <main className="customer-home">
       <header className="customer-header">
         <a className="online-brand" href="/" aria-label={text.homeLabel}><span className="online-logo" aria-hidden="true">🔧</span><strong>FixIt Online</strong></a>
-        <div className="customer-header-actions"><button className="language-toggle" type="button" onClick={() => { toggleLanguage(); setMessage(""); }} aria-label={text.languageLabel}>{language === "th" ? "EN" : "TH"}</button><a href="/admin" aria-label={text.adminLabel}>◎</a></div>
+        <div className="customer-header-actions"><ThemeToggle language={language}/><button className="language-toggle" type="button" onClick={() => { toggleLanguage(); setMessage(""); }} aria-label={text.languageLabel}>{language === "th" ? "EN" : "TH"}</button><a href="/admin" aria-label={text.adminLabel}>◎</a></div>
       </header>
       <section className="customer-hero">
         <p className="customer-kicker">{text.kicker}</p>

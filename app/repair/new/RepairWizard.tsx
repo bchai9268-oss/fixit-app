@@ -4,6 +4,7 @@
 import { FormEvent, useState } from "react";
 import { commonText } from "../../i18n";
 import { useLanguage } from "../../useLanguage";
+import ThemeToggle from "../../ThemeToggle";
 
 const devices = {
   phone: { th: "โทรศัพท์มือถือ", en: "Mobile phone" },
@@ -110,7 +111,7 @@ export default function RepairWizard({ initialDevice }: { initialDevice: string 
     finally { setSaving(false); }
   }
 
-  const languageButton = <button className="flow-language-toggle" type="button" onClick={toggleLanguage} aria-label={commonText[language].languageLabel}>{commonText[language].languageButton}</button>;
+  const languageButton = <div className="flow-header-actions"><ThemeToggle language={language}/><button className="flow-language-toggle" type="button" onClick={toggleLanguage} aria-label={commonText[language].languageLabel}>{commonText[language].languageButton}</button></div>;
   const summarySymptoms: string[] = symptoms[deviceType].filter((item) => selected.includes(item.id) && item.id !== "other").map((item) => item[language]);
   if (selected.includes("other")) summarySymptoms.push(`${language === "th" ? "อาการอื่น ๆ" : "Other"}: ${otherSymptom}`);
   const resolvedBrand = brand === "other" ? otherBrand.trim() : brand;

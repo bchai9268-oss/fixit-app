@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { commonText } from "../../../i18n";
 import { useLanguage } from "../../../useLanguage";
+import ThemeToggle from "../../../ThemeToggle";
 
 type Job = {
   id: string; customerName: string; deviceType: string; deviceModel: string; symptoms: string[]; status: string;
@@ -47,7 +48,7 @@ export default function RepairStatusClient({ repairId }: { repairId: string }) {
     }).catch(() => setFailed(true));
   }, [repairId]);
 
-  const languageButton = <button className="flow-language-toggle" type="button" onClick={toggleLanguage} aria-label={commonText[language].languageLabel}>{commonText[language].languageButton}</button>;
+  const languageButton = <div className="flow-header-actions"><ThemeToggle language={language}/><button className="flow-language-toggle" type="button" onClick={toggleLanguage} aria-label={commonText[language].languageLabel}>{commonText[language].languageButton}</button></div>;
   if (failed) return <main className="flow-page"><header className="flow-header"><a href="/">←</a><strong>FixIt Online</strong>{languageButton}</header><section className="repair-complete"><span>!</span><h1>{text.loadError}</h1><a href="/">{commonText[language].backHome}</a></section></main>;
   if (!job) return <main className="flow-page"><header className="flow-header"><a href="/">←</a><strong>FixIt Online</strong>{languageButton}</header><p className="loading-state">{text.loading}</p></main>;
   const activeJob = job;

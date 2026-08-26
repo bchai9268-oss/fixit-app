@@ -206,3 +206,163 @@ footer { min-height:100px; padding:20px max(6.5vw,50px); display:flex; align-ite
 @media(max-width:650px){.customer-priority{grid-template-columns:1fr}}
 @media(max-width:650px){.public-reviews>div{grid-template-columns:1fr}.public-reviews>header h2{font-size:22px}}
 @media(max-width:760px){.store-trust-section{margin:0 20px 90px;grid-template-columns:1fr}.store-trust-section figure{min-height:260px}.store-trust-section>div{padding:27px}.store-trust-section h2{font-size:22px}}
+
+/* Shared theme control and dark mode */
+.theme-toggle { min-width:66px; height:36px; padding:0 9px; display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid #dce4ec; border-radius:10px; color:#3c4b5c; background:#fff; font:inherit; cursor:pointer; transition:border-color .18s ease,background .18s ease,color .18s ease,transform .18s ease; }
+.theme-toggle:hover,.theme-toggle:focus-visible { border-color:#087cff; color:#087cff; outline:none; box-shadow:0 0 0 3px #087cff1f; transform:translateY(-1px); }
+.theme-toggle>span { font-size:16px; line-height:1; }
+.theme-toggle>small { font-size:8px; font-weight:900; letter-spacing:.04em; }
+.flow-header-actions { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.flow-header-actions .flow-language-toggle { margin-left:0; }
+.login-panel,.access-page { position:relative; }
+.login-theme-toggle,.access-theme-toggle { position:absolute; top:24px; right:24px; z-index:2; }
+
+html[data-theme="dark"] { --blue:#4da3ff; --deep:#2a7de1; --navy:#dcecff; --sky:#142944; --line:#2a3d55; --text:#eaf2ff; --muted:#9fb0c8; --green:#36d49b; }
+html[data-theme="dark"] body { background:#0b1220; color:var(--text); }
+html[data-theme="dark"] ::selection { color:#fff; background:#237edb; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { color:#eaf2ff; background:#162338; border-color:#31445e; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color:#71839c; }
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus { color:#fff; background:#192940; border-color:#4da3ff; box-shadow:0 0 0 3px #4da3ff2e; }
+html[data-theme="dark"] form label,
+html[data-theme="dark"] .customer-priority legend { color:#cbd9ea; }
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] .language-toggle,
+html[data-theme="dark"] .flow-language-toggle { color:#dce9f8; background:#17253a; border-color:#31445e; }
+html[data-theme="dark"] .theme-toggle:hover,
+html[data-theme="dark"] .theme-toggle:focus-visible,
+html[data-theme="dark"] .language-toggle:hover,
+html[data-theme="dark"] .flow-language-toggle:hover { color:#70b8ff; border-color:#4da3ff; }
+
+html[data-theme="dark"] .customer-home,
+html[data-theme="dark"] .flow-page,
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .repair-dashboard { color:#eaf2ff; background:#0b1220; }
+html[data-theme="dark"] .site-header,
+html[data-theme="dark"] .customer-header,
+html[data-theme="dark"] .flow-header,
+html[data-theme="dark"] .stepper,
+html[data-theme="dark"] .repair-sidebar,
+html[data-theme="dark"] .admin-topbar { color:#eaf2ff; background:#101b2d; border-color:#263850; }
+html[data-theme="dark"] .site-header { background:#101b2df5; }
+html[data-theme="dark"] .customer-header-actions { color:#dce9f8; }
+html[data-theme="dark"] .customer-header-actions>a { border-color:#aec0d5; }
+html[data-theme="dark"] .customer-hero>h2,
+html[data-theme="dark"] .page-intro p,
+html[data-theme="dark"] .back-link,
+html[data-theme="dark"] .device-card p,
+html[data-theme="dark"] .home-benefits p,
+html[data-theme="dark"] .public-reviews blockquote,
+html[data-theme="dark"] .store-trust-section dd { color:#a6b5c8; }
+
+html[data-theme="dark"] .repair-search-card,
+html[data-theme="dark"] .device-card,
+html[data-theme="dark"] .home-benefits article,
+html[data-theme="dark"] .store-trust-section,
+html[data-theme="dark"] .public-reviews article,
+html[data-theme="dark"] .invoice-card,
+html[data-theme="dark"] .checkout-card,
+html[data-theme="dark"] .wizard-card,
+html[data-theme="dark"] .repair-complete,
+html[data-theme="dark"] .status-device,
+html[data-theme="dark"] .status-timeline,
+html[data-theme="dark"] .repair-evidence-card,
+html[data-theme="dark"] .customer-review-card,
+html[data-theme="dark"] .access-card,
+html[data-theme="dark"] .report-grid article,
+html[data-theme="dark"] .report-panel,
+html[data-theme="dark"] .payment-review-list>article,
+html[data-theme="dark"] .settings-card,
+html[data-theme="dark"] .job-editor,
+html[data-theme="dark"] .empty-admin-state { color:#eaf2ff; background:#111c2e; border-color:#263a53; box-shadow:0 14px 38px #02071255; }
+html[data-theme="dark"] .repair-search-card label { color:#eaf2ff; }
+html[data-theme="dark"] .repair-search-card input { background:#17253a; }
+html[data-theme="dark"] .repair-search-card input.invalid { color:#ffaaaa; background:#351d27; border-color:#ff6d78; }
+html[data-theme="dark"] .device-card>span,
+html[data-theme="dark"] .status-device>span,
+html[data-theme="dark"] .report-grid article>span,
+html[data-theme="dark"] .admin-topbar i { background:#183557; }
+html[data-theme="dark"] .store-trust-section dl>div,
+html[data-theme="dark"] .customer-parts-list>div,
+html[data-theme="dark"] .bank-area,
+html[data-theme="dark"] .report-panel span,
+html[data-theme="dark"] .job-symptom,
+html[data-theme="dark"] .auth-mode-note { color:#b6c5d7!important; background:#17253a; }
+html[data-theme="dark"] .store-trust-section figcaption { color:#dce9f8; background:#101b2de6; }
+html[data-theme="dark"] .public-reviews footer,
+html[data-theme="dark"] .invoice-head,
+html[data-theme="dark"] .repair-job-card>footer { border-color:#293c55; }
+
+html[data-theme="dark"] .symptom-list button,
+html[data-theme="dark"] .customer-priority button,
+html[data-theme="dark"] .wizard-actions>button:not(.primary-action),
+html[data-theme="dark"] .method-tabs button,
+html[data-theme="dark"] .quote-actions button,
+html[data-theme="dark"] .digital-warranty header button,
+html[data-theme="dark"] .payment-review-actions a,
+html[data-theme="dark"] .payment-review-actions button,
+html[data-theme="dark"] .media-upload-row label,
+html[data-theme="dark"] .add-part,
+html[data-theme="dark"] .button-outline,
+html[data-theme="dark"] .button-ghost { color:#dce9f8; background:#17253a; border-color:#31445e; }
+html[data-theme="dark"] .symptom-list button.selected,
+html[data-theme="dark"] .customer-priority button.selected,
+html[data-theme="dark"] .method-tabs button.selected { color:#80c0ff; background:#173353; border-color:#4da3ff; }
+html[data-theme="dark"] .other-symptom-field,
+html[data-theme="dark"] .custom-device-field,
+html[data-theme="dark"] .upload-box,
+html[data-theme="dark"] .editor-section { background:#14243a; border-color:#2d4969; }
+html[data-theme="dark"] .stepper div { color:#74859b; }
+html[data-theme="dark"] .stepper .active { color:#70b8ff; }
+html[data-theme="dark"] .stepper div:not(:last-child)::after,
+html[data-theme="dark"] .status-timeline article:not(:last-child)::before { background:#33445b; }
+html[data-theme="dark"] .status-timeline i { color:#71839a; background:#111c2e; border-color:#71839a; }
+html[data-theme="dark"] .status-device p,
+html[data-theme="dark"] .status-timeline p,
+html[data-theme="dark"] .customer-media-grid figcaption,
+html[data-theme="dark"] .customer-parts-list small,
+html[data-theme="dark"] .payment-review-list p,
+html[data-theme="dark"] .payment-review-list small,
+html[data-theme="dark"] .settings-card>small { color:#9dacbf; }
+html[data-theme="dark"] .customer-quote-card { color:#eaf2ff; background:linear-gradient(145deg,#111c2e,#142b49); border-color:#356da7; }
+html[data-theme="dark"] .customer-quote-card>div>span { color:#b8c7d9; background:#17253a; }
+html[data-theme="dark"] .customer-quote-card>div b { color:#eaf2ff; }
+html[data-theme="dark"] .digital-warranty { color:#eaf2ff; background:linear-gradient(145deg,#111c2e,#123127); border-color:#2f795b; }
+html[data-theme="dark"] .digital-warranty>div span { color:#a8c3b6; background:#172b29; }
+html[data-theme="dark"] .digital-warranty b { color:#e2f7ed; }
+
+html[data-theme="dark"] .login-panel { color:#eaf2ff; background:#0e1828; }
+html[data-theme="dark"] .login-box>p { color:#9fb0c8; }
+html[data-theme="dark"] .access-page { background:radial-gradient(circle at 50% 20%,#173356,transparent 38%),#0b1220; }
+html[data-theme="dark"] .access-card h1 { color:#eaf2ff; }
+html[data-theme="dark"] .access-card p { color:#9fb0c8; }
+
+html[data-theme="dark"] .repair-sidebar button { color:#d2dfef; }
+html[data-theme="dark"] .repair-sidebar nav button.selected { color:#70b8ff; background:#183452; }
+html[data-theme="dark"] .admin-topbar>label { color:#aebdd0; background:#17253a; border-color:#2c405a; }
+html[data-theme="dark"] .board-column { color:#eaf2ff; background:#111c2e; border-color:#2b3e57; }
+html[data-theme="dark"] .board-column.received { background:#122642; border-color:#368be4; }
+html[data-theme="dark"] .board-column>header span { background:#293b52; }
+html[data-theme="dark"] .repair-job-card { color:#eaf2ff; background:#17253a; box-shadow:0 8px 22px #02071255; }
+html[data-theme="dark"] .repair-job-card>p { color:#a6b5c8; }
+html[data-theme="dark"] .job-editor>header button { color:#eaf2ff; }
+
+@media(max-width:650px){
+  .theme-toggle { min-width:38px; padding:0 8px; }
+  .theme-toggle>small { display:none; }
+  .customer-header-actions { gap:9px; }
+  .flow-header { gap:10px; }
+  .flow-header>strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .login-theme-toggle,.access-theme-toggle { top:16px; right:16px; }
+}
+
+@media print {
+  html[data-theme="dark"] { color-scheme:light; }
+  html[data-theme="dark"] .digital-warranty { color:#243b31; background:#fff; }
+  html[data-theme="dark"] .digital-warranty>div span { color:#6e7d76; background:#fff; }
+  html[data-theme="dark"] .digital-warranty b { color:#243b31; }
+}
