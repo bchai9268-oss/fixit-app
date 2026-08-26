@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { syncRepairWarranty } from "./repairs";
 
 export type PaymentStatus = "pending" | "paid" | "rejected";
 
@@ -37,6 +38,7 @@ export async function createPayment(input: { repairId: string; amount: number; m
       .bind(id, input.repairId, input.amount, input.method, input.slipKey, input.originalName, input.contentType, now),
     db().prepare("UPDATE repair_jobs SET payment_status = 'pending', updated_at = ? WHERE id = ?").bind(now, input.repairId),
   ]);
+  await syncRepairWarranty(input.repairId, now);
   return getPayment(id);
 }
 
@@ -58,5 +60,6 @@ export async function reviewPayment(id: string, status: "paid" | "rejected"): Pr
     db().prepare("UPDATE payments SET status = ?, reviewed_at = ? WHERE id = ?").bind(status, now, id),
     db().prepare("UPDATE repair_jobs SET payment_status = ?, updated_at = ? WHERE id = ?").bind(status === "paid" ? "paid" : "unpaid", now, payment.repairId),
   ]);
+  await syncRepairWarranty(payment.repairId, now);
   return getPayment(id);
 }

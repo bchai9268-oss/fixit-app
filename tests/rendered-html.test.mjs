@@ -200,7 +200,10 @@ test("ships the complete repair customer-experience workflow", async () => {
   assert.match(status, /customer-quote-card|digital-warranty|customer-review-card|repair-evidence-card/);
   assert.match(dashboard, /รูปก่อน–หลังซ่อม|อะไหล่ที่เปลี่ยน|ติดตั้งเป็นเมนูหลัก|ตรวจสอบและเผยแพร่รีวิว/);
   assert.match(dashboard, /ราคาต่อชิ้น \(บาท\)|รับประกัน \(วัน\)|ลบอะไหล่รายการนี้/);
-  assert.match(repairs, /respondToQuote|ensureWarranty|createReview|moderateReview/);
+  assert.match(dashboard, /ศูนย์รับประกันอะไหล่|งานที่กำลังดำเนินการ|เริ่มตรวจเช็ก|แสดงอีก/);
+  assert.match(status, /ไม่มีประกันอะไหล่|รับประกันถึง|partEndsAt/);
+  assert.match(repairs, /respondToQuote|syncRepairWarranty|createReview|moderateReview/);
+  assert.match(repairs, /ON CONFLICT\(repair_id\) DO UPDATE|DELETE FROM warranties/);
   assert.match(status, /job\.status==="completed"&&job\.paymentStatus==="paid"/);
   assert.match(repairs, /repair\.status !== "completed" \|\| repair\.paymentStatus !== "paid"/);
   assert.match(richMenu, /getAdminSession|installDefaultRichMenu/);

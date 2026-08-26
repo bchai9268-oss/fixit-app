@@ -127,7 +127,7 @@ export async function updateRepairStatus(id: string, status: RepairStatus, note?
     db().prepare("INSERT INTO repair_status_history (id, repair_id, status, note, created_at) VALUES (?, ?, ?, ?, ?)")
       .bind(crypto.randomUUID(), id, status, note || null, now),
   ]);
-  if (status === "completed") await ensureWarranty(id, now);
+  await syncRepairWarranty(id, now);
   return getRepair(id);
 }
 
@@ -138,6 +138,7 @@ export async function updateRepairDetails(id: string, input: {
   const now = Math.floor(Date.now() / 1000);
   await db().prepare("UPDATE repair_jobs SET priority = ?, estimated_min = ?, estimated_max = ?, final_price = ?, payment_status = ?, admin_note = ?, updated_at = ? WHERE id = ?")
     .bind(input.priority, input.estimatedMin, input.estimatedMax, input.finalPrice, input.paymentStatus, input.adminNote, now, id).run();
+  await syncRepairWarranty(id, now);
   return getRepair(id);
 }
 
@@ -159,6 +160,7 @@ export async function replaceRepairParts(repairId: string, parts: Array<{ name: 
   }
   statements.push(db().prepare("UPDATE repair_jobs SET updated_at = ? WHERE id = ?").bind(now, repairId));
   await db().batch(statements);
+  await syncRepairWarranty(repairId, now);
   return getRepair(repairId);
 }
 
@@ -198,13 +200,26 @@ export async function respondToQuote(repairId: string, decision: "approved" | "r
   return getRepair(repairId);
 }
 
-async function ensureWarranty(repairId: string, now: number): Promise<void> {
+export async function syncRepairWarranty(repairId: string, now = Math.floor(Date.now() / 1000)): Promise<void> {
+  const repair = await db().prepare("SELECT status, payment_status AS paymentStatus FROM repair_jobs WHERE id = ? LIMIT 1")
+    .bind(repairId).first<{ status: RepairStatus; paymentStatus: RepairJob["paymentStatus"] }>();
+  if (!repair || repair.status !== "completed" || repair.paymentStatus !== "paid") {
+    await db().prepare("DELETE FROM warranties WHERE repair_id = ?").bind(repairId).run();
+    return;
+  }
   const parts = await db().prepare("SELECT warranty_days AS warrantyDays FROM repair_parts WHERE repair_id = ?").bind(repairId).all<{ warrantyDays: number }>();
-  const warrantyDays = Math.max(30, ...parts.results.map((part: { warrantyDays: number }) => part.warrantyDays));
-  const endsAt = now + warrantyDays * 86400;
+  const warrantyDays = Math.max(0, ...parts.results.map((part: { warrantyDays: number }) => part.warrantyDays));
+  if (warrantyDays <= 0) {
+    await db().prepare("DELETE FROM warranties WHERE repair_id = ?").bind(repairId).run();
+    return;
+  }
+  const existing = await db().prepare("SELECT starts_at AS startsAt FROM warranties WHERE repair_id = ? LIMIT 1").bind(repairId).first<{ startsAt: number }>();
+  const startsAt = existing?.startsAt ?? now;
+  const endsAt = startsAt + warrantyDays * 86400;
   const warrantyNumber = `WR-${repairId.replace(/^REP-/, "")}`;
-  await db().prepare("INSERT OR IGNORE INTO warranties (id, repair_id, warranty_number, starts_at, ends_at, terms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(crypto.randomUUID(), repairId, warrantyNumber, now, endsAt, "รับประกันเฉพาะรายการซ่อมและอะไหล่ที่ระบุ ไม่รวมความเสียหายจากอุบัติเหตุ น้ำ หรือการใช้งานผิดวิธี", now).run();
+  await db().prepare(`INSERT INTO warranties (id, repair_id, warranty_number, starts_at, ends_at, terms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(repair_id) DO UPDATE SET ends_at = excluded.ends_at, terms = excluded.terms`)
+    .bind(crypto.randomUUID(), repairId, warrantyNumber, startsAt, endsAt, "รับประกันเฉพาะอะไหล่ที่เปิดใช้งานประกัน ไม่รวมความเสียหายจากอุบัติเหตุ น้ำ หรือการใช้งานผิดวิธี", now).run();
 }
 
 export async function createReview(repairId: string, rating: number, comment: string | null, phoneSuffix: string): Promise<RepairReview | null> {
