@@ -7,6 +7,7 @@ import type { RepairJob } from "../repairs";
 import { commonText } from "../i18n";
 import { useLanguage } from "../useLanguage";
 import ThemeToggle from "../ThemeToggle";
+import CustomerNavigation from "../CustomerNavigation";
 
 const copy = {
   th: {
@@ -41,7 +42,7 @@ export default function PaymentClient({ repair, requestedRepairId, config }: Pro
   const canSubmit = Boolean(repair?.finalPrice && repair.paymentStatus === "unpaid" && config.configured);
 
   return <main className="app-shell">
-    <header className="site-header"><a href="/" className="brand"><span className="brand-mark">F</span><span>FixIT <b>Care</b></span></a><nav className="main-nav"><a href="/">{text.home}</a><a href="/">{text.status}</a><a className="active" href="/payment">{text.payment}</a></nav><div className="payment-header-actions"><ThemeToggle language={language}/><button className="language-toggle" type="button" onClick={toggleLanguage}>{commonText[language].languageButton}</button><a href="/admin" className="button button-small button-outline">{text.admin}</a></div></header>
+    <header className="site-header"><a href="/" className="brand"><span className="brand-mark">F</span><span>FixIT <b>Care</b></span></a><CustomerNavigation language={language} active="payment"/><div className="payment-header-actions"><ThemeToggle language={language}/><button className="language-toggle" type="button" onClick={toggleLanguage}>{commonText[language].languageButton}</button><a href="/admin" className="button button-small button-outline">{text.admin}</a></div></header>
     <section className="payment-wrap"><div className="page-intro"><a href="/" className="back-link">← {commonText[language].backHome}</a><span className="section-label">{text.online}</span><h1>{text.title}</h1><p>{text.intro}</p></div>
       {!repair ? <section className="checkout-card payment-lookup"><h2>{text.findTitle}</h2><form onSubmit={openRepair}><label>{text.repairId}<input value={lookup} onChange={(event) => setLookup(event.target.value)} placeholder="REP-260812-AB12" /></label><button className="button button-primary full">{text.open}</button></form>{requestedRepairId && <p className="form-error">{text.notFound}</p>}</section> : <div className="payment-grid">
         <section className="invoice-card"><div className="invoice-head"><div><small>{text.job}</small><h2>{repair.id}</h2></div><span className="ready-pill">{text.ready}</span></div><div className="device-summary"><span className="device-icon">{repair.deviceType.includes("โทรศัพท์") ? "📱" : "💻"}</span><div><strong>{repair.deviceModel}</strong><p>{repair.symptoms.join(", ")}</p></div></div><div className="bill-lines"><div><span>{text.device}</span><strong>{repair.deviceModel}</strong></div><div><span>{text.symptoms}</span><strong>{repair.symptoms.length}</strong></div><div className="total"><span>{text.total}</span><strong>{amount ? `${amount} ${language === "th" ? "บาท" : "THB"}` : "—"}</strong></div></div></section>

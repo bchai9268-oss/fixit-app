@@ -4,8 +4,10 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useLanguage } from "./useLanguage";
 import ThemeToggle from "./ThemeToggle";
+import CustomerNavigation from "./CustomerNavigation";
 
 type PublicReview = { id:string; rating:number; comment:string|null; createdAt:number; customerName:string; deviceModel:string };
+type PublicNews = { id:string; title:string; summary:string; content:string; publishedAt:number|null };
 
 const categories = [
   { id: "phone", icon: "📱", th: { title: "โทรศัพท์มือถือ", detail: "หน้าจอ แบตเตอรี่ กล้อง" }, en: { title: "Mobile phone", detail: "Screen, battery, camera" } },
@@ -25,7 +27,7 @@ const copy = {
       ["ติดตามได้ตลอด", "รู้ความคืบหน้าของเครื่องโดยใช้รหัสงานซ่อม"],
       ["ข้อมูลโปร่งใส", "แสดงสถานะและช่วงราคาประเมินอย่างชัดเจน"],
     ],
-    lineLabel: "แชตกับร้านทางไลน์", chat: "แชตกับเรา", storeKicker: "หน้าร้านของเรา", storeTitle: "FixIt Online พร้อมดูแลอุปกรณ์ของคุณ", storeIllustration: "ภาพอินโฟกราฟิกประกอบร้าน FixIt Online", illustrationNote: "ภาพประกอบเพื่อแสดงบรรยากาศการให้บริการ", addressLabel: "ที่อยู่ร้าน", address: "บ้านเลขที่ 37 ม.7 ตำบลลาโละ อำเภอรือเสาะ จังหวัดนราธิวาส 96150", hoursLabel: "เวลาเปิด–ปิด", hours: "ทุกวัน 08:00–18:00 น.", map: "เปิดแผนที่ →", reviewKicker: "เสียงจากลูกค้า", reviewTitle: "รีวิวบริการที่ได้รับการยืนยัน",
+    lineLabel: "แชตกับร้านทางไลน์", chat: "แชตกับเรา", storeKicker: "หน้าร้านของเรา", storeTitle: "FixIt Online พร้อมดูแลอุปกรณ์ของคุณ", storeIllustration: "ภาพอินโฟกราฟิกประกอบร้าน FixIt Online", illustrationNote: "ภาพประกอบเพื่อแสดงบรรยากาศการให้บริการ", addressLabel: "ที่อยู่ร้าน", address: "บ้านเลขที่ 37 ม.7 ตำบลลาโละ อำเภอรือเสาะ จังหวัดนราธิวาส 96150", hoursLabel: "เวลาเปิด–ปิด", hours: "ทุกวัน 08:00–18:00 น.", map: "เปิดแผนที่ →", reviewKicker: "รีวิวสั้นจากลูกค้า", reviewTitle: "เสียงจริงจากงานซ่อมที่ยืนยันแล้ว", newsKicker: "ข่าวสารจากร้าน", newsTitle: "อัปเดตบริการและคำแนะนำล่าสุด", readMore: "อ่านรายละเอียด",
   },
   en: {
     homeLabel: "FixIt Online home", adminLabel: "Admin sign in", languageLabel: "Switch language to Thai",
@@ -37,13 +39,14 @@ const copy = {
       ["Track every step", "Use your repair ID to follow the latest progress"],
       ["Clear information", "See repair status and estimated price range clearly"],
     ],
-    lineLabel: "Chat with the shop on LINE", chat: "Chat with us", storeKicker: "Our service location", storeTitle: "FixIt Online is ready to care for your devices", storeIllustration: "FixIt Online storefront infographic illustration", illustrationNote: "Illustration representing our service atmosphere", addressLabel: "Shop address", address: "37 Moo 7, Lalo Subdistrict, Rueso District, Narathiwat 96150", hoursLabel: "Opening hours", hours: "Daily, 08:00–18:00", map: "Open map →", reviewKicker: "Customer feedback", reviewTitle: "Verified service reviews",
+    lineLabel: "Chat with the shop on LINE", chat: "Chat with us", storeKicker: "Our service location", storeTitle: "FixIt Online is ready to care for your devices", storeIllustration: "FixIt Online storefront infographic illustration", illustrationNote: "Illustration representing our service atmosphere", addressLabel: "Shop address", address: "37 Moo 7, Lalo Subdistrict, Rueso District, Narathiwat 96150", hoursLabel: "Opening hours", hours: "Daily, 08:00–18:00", map: "Open map →", reviewKicker: "Quick customer reviews", reviewTitle: "Verified voices from real repairs", newsKicker: "Shop updates", newsTitle: "Latest services and useful advice", readMore: "Read details",
   },
 } as const;
 
 export default function HomeClient() {
   const { language, toggleLanguage } = useLanguage();
   const [reviews, setReviews] = useState<PublicReview[]>([]);
+  const [news, setNews] = useState<PublicNews[]>([]);
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [searching, setSearching] = useState(false);
@@ -51,6 +54,7 @@ export default function HomeClient() {
 
   useEffect(() => {
     fetch("/api/reviews").then(response => response.ok ? response.json() : { reviews: [] }).then((data: { reviews?: PublicReview[] }) => setReviews(data.reviews ?? [])).catch(() => setReviews([]));
+    fetch("/api/news").then(response => response.ok ? response.json() : { news: [] }).then((data: { news?: PublicNews[] }) => setNews(data.news ?? [])).catch(() => setNews([]));
   }, []);
 
   async function search(event: FormEvent) {
@@ -78,6 +82,7 @@ export default function HomeClient() {
     <main className="customer-home">
       <header className="customer-header">
         <a className="online-brand" href="/" aria-label={text.homeLabel}><span className="online-logo" aria-hidden="true">🔧</span><strong>FixIt Online</strong></a>
+        <CustomerNavigation language={language} active="home"/>
         <div className="customer-header-actions"><ThemeToggle language={language}/><button className="language-toggle" type="button" onClick={() => { toggleLanguage(); setMessage(""); }} aria-label={text.languageLabel}>{language === "th" ? "EN" : "TH"}</button><a href="/admin" aria-label={text.adminLabel}>◎</a></div>
       </header>
       <section className="customer-hero">
@@ -96,8 +101,9 @@ export default function HomeClient() {
           </div>
         </section>
       </section>
+      {news.length>0&&<section className="public-news" id="news" aria-labelledby="news-title"><header><span>{text.newsKicker}</span><h2 id="news-title">{text.newsTitle}</h2></header><div>{news.slice(0,3).map(item=><article key={item.id}><time>{new Date((item.publishedAt??0)*1000).toLocaleDateString(language==="th"?"th-TH":"en-US",{dateStyle:"medium"})}</time><h3>{item.title}</h3><p>{item.summary}</p><details><summary>{text.readMore}</summary><div>{item.content}</div></details></article>)}</div></section>}
       <section className="store-trust-section"><figure><img src="/storefront-infographic.png" alt={text.storeIllustration}/><figcaption>{text.illustrationNote}</figcaption></figure><div><span>{text.storeKicker}</span><h2>{text.storeTitle}</h2><dl><div><dt>⌖ {text.addressLabel}</dt><dd>{text.address}</dd></div><div><dt>◷ {text.hoursLabel}</dt><dd>{text.hours}</dd></div></dl><a className="button button-primary" href="https://www.google.com/maps/search/?api=1&query=37+Moo+7+Lalo+Rueso+Narathiwat+96150" target="_blank" rel="noreferrer">{text.map}</a></div></section>
-      {reviews.length>0&&<section className="public-reviews" aria-labelledby="reviews-title"><header><span>{text.reviewKicker}</span><h2 id="reviews-title">{text.reviewTitle}</h2></header><div>{reviews.map(review=><article key={review.id}><div aria-label={`${review.rating} stars`}>{"★".repeat(review.rating)}{"☆".repeat(5-review.rating)}</div>{review.comment&&<blockquote>“{review.comment}”</blockquote>}<footer><strong>{review.customerName.trim().split(/\s+/)[0]}</strong><span>{review.deviceModel}</span></footer></article>)}</div></section>}
+      {reviews.length>0&&<section className="public-reviews" aria-labelledby="reviews-title"><header><span>{text.reviewKicker}</span><h2 id="reviews-title">{text.reviewTitle}</h2></header><div className="review-reel">{reviews.map(review=>{const shortName=review.customerName.trim().split(/\s+/)[0];return <article key={review.id}><header><span className="review-avatar" aria-hidden="true">{shortName.slice(0,1)}</span><div><strong>{shortName}</strong><small>{review.deviceModel}</small></div><b aria-label={`${review.rating} stars`}>{"★".repeat(review.rating)}</b></header>{review.comment&&<blockquote>“{review.comment}”</blockquote>}</article>})}</div></section>}
       <section className="home-benefits">
         {text.benefits.map((benefit, index) => <article key={benefit[0]}><span>{String(index + 1).padStart(2, "0")}</span><strong>{benefit[0]}</strong><p>{benefit[1]}</p></article>)}
       </section>

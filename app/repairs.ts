@@ -13,6 +13,8 @@ export type RepairJob = {
   deviceModel: string;
   symptoms: string[];
   note: string | null;
+  deliveryMethod: "store" | "shipping";
+  returnAddress: string | null;
   status: RepairStatus;
   priority: "urgent" | "normal" | "low";
   estimatedMin: number | null;
@@ -40,6 +42,7 @@ export type PublicReview = Pick<RepairReview, "id" | "rating" | "comment" | "cre
 type RepairRow = {
   id: string; customer_id: string; customer_name: string; phone: string; line_user_id: string | null;
   device_type: string; device_model: string; symptoms: string; note: string | null;
+  delivery_method: "store" | "shipping"; return_address: string | null;
   status: RepairStatus; priority: "urgent" | "normal" | "low";
   estimated_min: number | null; estimated_max: number | null; final_price: number | null;
   payment_status: "unpaid" | "pending" | "paid"; admin_note: string | null; created_at: number; updated_at: number;
@@ -73,7 +76,7 @@ async function withHistory(row: RepairRow): Promise<RepairJob> {
   return {
     id: row.id, customerId: row.customer_id, customerName: row.customer_name, phone: row.phone, lineUserId: row.line_user_id,
     deviceType: row.device_type, deviceModel: row.device_model, symptoms: parseSymptoms(row.symptoms),
-    note: row.note, status: row.status, priority: row.priority, estimatedMin: row.estimated_min,
+    note: row.note, deliveryMethod: row.delivery_method, returnAddress: row.return_address, status: row.status, priority: row.priority, estimatedMin: row.estimated_min,
     estimatedMax: row.estimated_max, createdAt: row.created_at, updatedAt: row.updated_at,
     finalPrice: row.final_price, paymentStatus: row.payment_status, adminNote: row.admin_note,
     history: history.results, media: media.results, parts: parts.results,
@@ -86,6 +89,7 @@ const selectJob = `SELECT j.*, c.name AS customer_name, c.phone AS phone, c.line
 
 export async function createRepair(input: {
   name: string; phone: string; email?: string; deviceType: string; deviceModel: string; symptoms: string[]; note?: string; priority: "normal" | "urgent";
+  deliveryMethod: "store" | "shipping"; returnAddress?: string; estimatedMin: number; estimatedMax: number;
 }): Promise<RepairJob> {
   const now = Math.floor(Date.now() / 1000);
   const customerId = crypto.randomUUID();
@@ -93,8 +97,8 @@ export async function createRepair(input: {
   await db().batch([
     db().prepare("INSERT INTO customers (id, name, phone, email, created_at) VALUES (?, ?, ?, ?, ?)")
       .bind(customerId, input.name, input.phone, input.email || null, now),
-    db().prepare("INSERT INTO repair_jobs (id, customer_id, device_type, device_model, symptoms, note, status, priority, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'received', ?, ?, ?)")
-      .bind(id, customerId, input.deviceType, input.deviceModel, JSON.stringify(input.symptoms), input.note || null, input.priority, now, now),
+    db().prepare("INSERT INTO repair_jobs (id, customer_id, device_type, device_model, symptoms, note, delivery_method, return_address, status, priority, estimated_min, estimated_max, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'received', ?, ?, ?, ?, ?)")
+      .bind(id, customerId, input.deviceType, input.deviceModel, JSON.stringify(input.symptoms), input.note || null, input.deliveryMethod, input.returnAddress || null, input.priority, input.estimatedMin, input.estimatedMax, now, now),
     db().prepare("INSERT INTO repair_status_history (id, repair_id, status, note, created_at) VALUES (?, ?, 'received', ?, ?)")
       .bind(crypto.randomUUID(), id, "รับข้อมูลแจ้งซ่อมแล้ว", now),
   ]);

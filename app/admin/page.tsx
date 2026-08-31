@@ -4,6 +4,7 @@ import { getAdminSession, hasAdminAccount } from "../admin-auth";
 import { listRepairs, listReviews, type RepairJob, type RepairReview } from "../repairs";
 import { getLineConnection } from "../line";
 import { listPayments, type PaymentRecord } from "../payments";
+import { listNews, type NewsPost } from "../news";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +16,10 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     let jobs: RepairJob[] = [];
     let payments: PaymentRecord[] = [];
     let reviews: Array<RepairReview & { repairId: string; customerName: string; deviceModel: string }> = [];
-    try { [jobs, payments, reviews] = await Promise.all([listRepairs(), listPayments(), listReviews()]); } catch (error) { console.error("Unable to load admin data", error); }
+    let news: NewsPost[] = [];
+    try { [jobs, payments, reviews, news] = await Promise.all([listRepairs(), listPayments(), listReviews(), listNews()]); } catch (error) { console.error("Unable to load admin data", error); }
     const lineConnection = await getLineConnection();
-    return <AdminDashboard admin={session} initialJobs={jobs} initialPayments={payments} initialReviews={reviews} lineConnection={lineConnection} />;
+    return <AdminDashboard admin={session} initialJobs={jobs} initialPayments={payments} initialReviews={reviews} initialNews={news} lineConnection={lineConnection} />;
   }
 
   const params = await searchParams;

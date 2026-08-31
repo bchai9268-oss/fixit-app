@@ -44,6 +44,8 @@ export const repairJobs = sqliteTable(
     deviceModel: text("device_model").notNull(),
     symptoms: text("symptoms").notNull(),
     note: text("note"),
+    deliveryMethod: text("delivery_method").notNull().default("store"),
+    returnAddress: text("return_address"),
     status: text("status").notNull().default("received"),
     priority: text("priority").notNull().default("normal"),
     estimatedMin: integer("estimated_min"),
@@ -173,4 +175,19 @@ export const reviews = sqliteTable(
     reviewedAt: integer("reviewed_at"),
   },
   (table) => [index("idx_reviews_status_created_at").on(table.status, table.createdAt)],
+);
+
+export const newsPosts = sqliteTable(
+  "news_posts",
+  {
+    id: text("id").primaryKey(),
+    title: text("title").notNull(),
+    summary: text("summary").notNull(),
+    content: text("content").notNull(),
+    status: text("status").notNull().default("draft"),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+    publishedAt: integer("published_at"),
+  },
+  (table) => [index("idx_news_posts_status_published_at").on(table.status, table.publishedAt)],
 );
