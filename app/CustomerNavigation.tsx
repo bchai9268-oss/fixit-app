@@ -8,7 +8,7 @@ const menu = [
   { id: "repair", href: "/repair/new", icon: "＋", th: "แจ้งซ่อม", en: "Repair" },
   { id: "track", href: "/#track", icon: "⌕", th: "เช็กสถานะ", en: "Track" },
   { id: "payment", href: "/payment", icon: "฿", th: "ชำระเงิน", en: "Payment" },
-  { id: "news", href: "/#news", icon: "▤", th: "ข่าวสาร", en: "News" },
+  { id: "news", href: "/news", icon: "▤", th: "ข่าวสาร", en: "News" },
 ] as const;
 
 export default function CustomerNavigation({ language, active }: { language: Language; active: CustomerSection }) {

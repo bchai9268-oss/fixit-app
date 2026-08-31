@@ -184,6 +184,7 @@ export const newsPosts = sqliteTable(
     title: text("title").notNull(),
     summary: text("summary").notNull(),
     content: text("content").notNull(),
+    imageKey: text("image_object_key"),
     status: text("status").notNull().default("draft"),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),

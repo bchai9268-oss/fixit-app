@@ -50,6 +50,13 @@
       "when": 1788158440081,
       "tag": "0006_delivery_news",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1788179389107,
+      "tag": "0007_news_images",
+      "breakpoints": true
     }
   ]
 }

@@ -226,41 +226,50 @@ test("shows approved customer reviews publicly without exposing full names", asy
   assert.match(home, /96150/);
 });
 
-test("supports delivery choices, automatic estimates, shop news, and compact reviews", async () => {
-  const [wizard, pricing, repairsRoute, schema, migration, home, dashboard, news, publicNews, adminNews] = await Promise.all([
+test("supports delivery choices, automatic estimates, image news, and compact reviews", async () => {
+  const [wizard, pricing, repairsRoute, schema, migration, newsImageMigration, home, newsPage, dashboard, news, publicNews, adminNews, publicImage] = await Promise.all([
     readFile(new URL("../app/repair/new/RepairWizard.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/repair-pricing.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/repairs/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../db/schema.ts", import.meta.url), "utf8"),
     readFile(new URL("../drizzle/0006_delivery_news.sql", import.meta.url), "utf8"),
+    readFile(new URL("../drizzle/0007_news_images.sql", import.meta.url), "utf8"),
     readFile(new URL("../app/HomeClient.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/news/NewsClient.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/AdminDashboard.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/news.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/news/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/admin/news/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/news/[newsId]/image/route.ts", import.meta.url), "utf8"),
   ]);
   assert.match(wizard + repairsRoute, /deliveryMethod|returnAddress|ส่งซ่อมออนไลน์|นำมาส่งที่หน้าร้าน/);
   assert.match(pricing, /REPAIR_LABOR_FEE = 300|calculateRepairEstimate|referencePartPrices/);
   assert.match(wizard, /ราคาประเมินอัตโนมัติ|estimate\.totalMin|estimate\.laborFee/);
   assert.match(schema + migration, /news_posts|delivery_method|return_address|idx_news_posts_status_published_at/);
+  assert.match(schema + newsImageMigration, /imageKey|image_object_key/);
   assert.doesNotMatch(migration, /CREATE TABLE `admin_users`|CREATE TABLE `repair_jobs`/);
   assert.match(news + publicNews + adminNews, /listPublishedNews|createNews|getAdminSession/);
-  assert.match(dashboard, /ข่าวสารร้าน|โพสต์ข่าวสารของร้าน|changeNewsStatus|delivery-chip/);
-  assert.match(home, /public-news|review-reel|review-avatar|\/api\/news/);
+  assert.match(adminNews, /request\.formData|env\.UPLOADS\.put|5 \* 1024 \* 1024/);
+  assert.match(publicImage, /getPublishedNews|Cache-Control/);
+  assert.match(dashboard, /ข่าวสารร้าน|โพสต์ข่าวสารของร้าน|changeNewsStatus|delivery-chip|รูปประกอบข่าว/);
+  assert.match(newsPage, /public-news|news-cover|\/api\/news|CustomerNavigation/);
+  assert.match(home, /review-reel|review-avatar/);
+  assert.doesNotMatch(home, /public-news|fetch\("\/api\/news"/);
 });
 
 test("provides a shared five-item customer menu without removing the floating LINE action", async () => {
-  const [navigation, home, wizard, status, payment, styles] = await Promise.all([
+  const [navigation, home, wizard, status, payment, styles, newsPage] = await Promise.all([
     readFile(new URL("../app/CustomerNavigation.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/HomeClient.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/repair/new/RepairWizard.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/repair/status/[repairId]/RepairStatusClient.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/payment/PaymentClient.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/news/NewsClient.tsx", import.meta.url), "utf8"),
   ]);
   assert.match(navigation, /หน้าหลัก|แจ้งซ่อม|เช็กสถานะ|ชำระเงิน|ข่าวสาร/);
-  assert.match(navigation, /\/#track|\/payment|\/#news/);
-  assert.match(home + wizard + status + payment, /CustomerNavigation/);
+  assert.match(navigation, /\/#track|\/payment|href: "\/news"/);
+  assert.match(home + wizard + status + payment + newsPage, /CustomerNavigation/);
   assert.match(home, /line-float/);
   assert.match(styles, /customer-navigation|grid-template-columns:repeat\(5,1fr\)|border-top:1px solid #e4e7eb|\.line-float \{ right:16px; bottom:76px/);
 });

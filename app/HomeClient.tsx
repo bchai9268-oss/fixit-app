@@ -7,7 +7,6 @@ import ThemeToggle from "./ThemeToggle";
 import CustomerNavigation from "./CustomerNavigation";
 
 type PublicReview = { id:string; rating:number; comment:string|null; createdAt:number; customerName:string; deviceModel:string };
-type PublicNews = { id:string; title:string; summary:string; content:string; publishedAt:number|null };
 
 const categories = [
   { id: "phone", icon: "📱", th: { title: "โทรศัพท์มือถือ", detail: "หน้าจอ แบตเตอรี่ กล้อง" }, en: { title: "Mobile phone", detail: "Screen, battery, camera" } },
@@ -46,7 +45,6 @@ const copy = {
 export default function HomeClient() {
   const { language, toggleLanguage } = useLanguage();
   const [reviews, setReviews] = useState<PublicReview[]>([]);
-  const [news, setNews] = useState<PublicNews[]>([]);
   const [query, setQuery] = useState("");
   const [message, setMessage] = useState("");
   const [searching, setSearching] = useState(false);
@@ -54,7 +52,6 @@ export default function HomeClient() {
 
   useEffect(() => {
     fetch("/api/reviews").then(response => response.ok ? response.json() : { reviews: [] }).then((data: { reviews?: PublicReview[] }) => setReviews(data.reviews ?? [])).catch(() => setReviews([]));
-    fetch("/api/news").then(response => response.ok ? response.json() : { news: [] }).then((data: { news?: PublicNews[] }) => setNews(data.news ?? [])).catch(() => setNews([]));
   }, []);
 
   async function search(event: FormEvent) {
@@ -101,7 +98,6 @@ export default function HomeClient() {
           </div>
         </section>
       </section>
-      {news.length>0&&<section className="public-news" id="news" aria-labelledby="news-title"><header><span>{text.newsKicker}</span><h2 id="news-title">{text.newsTitle}</h2></header><div>{news.slice(0,3).map(item=><article key={item.id}><time>{new Date((item.publishedAt??0)*1000).toLocaleDateString(language==="th"?"th-TH":"en-US",{dateStyle:"medium"})}</time><h3>{item.title}</h3><p>{item.summary}</p><details><summary>{text.readMore}</summary><div>{item.content}</div></details></article>)}</div></section>}
       <section className="store-trust-section"><figure><img src="/storefront-infographic.png" alt={text.storeIllustration}/><figcaption>{text.illustrationNote}</figcaption></figure><div><span>{text.storeKicker}</span><h2>{text.storeTitle}</h2><dl><div><dt>⌖ {text.addressLabel}</dt><dd>{text.address}</dd></div><div><dt>◷ {text.hoursLabel}</dt><dd>{text.hours}</dd></div></dl><a className="button button-primary" href="https://www.google.com/maps/search/?api=1&query=37+Moo+7+Lalo+Rueso+Narathiwat+96150" target="_blank" rel="noreferrer">{text.map}</a></div></section>
       {reviews.length>0&&<section className="public-reviews" aria-labelledby="reviews-title"><header><span>{text.reviewKicker}</span><h2 id="reviews-title">{text.reviewTitle}</h2></header><div className="review-reel">{reviews.map(review=>{const shortName=review.customerName.trim().split(/\s+/)[0];return <article key={review.id}><header><span className="review-avatar" aria-hidden="true">{shortName.slice(0,1)}</span><div><strong>{shortName}</strong><small>{review.deviceModel}</small></div><b aria-label={`${review.rating} stars`}>{"★".repeat(review.rating)}</b></header>{review.comment&&<blockquote>“{review.comment}”</blockquote>}</article>})}</div></section>}
       <section className="home-benefits">
