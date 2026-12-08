@@ -159,15 +159,18 @@ test("keeps LINE credentials server-side and verifies the connection", async () 
 });
 
 test("verifies LINE webhooks and sends linked customer status updates", async () => {
-  const [line, webhook, statusRoute, migration] = await Promise.all([
+  const [line, webhook, statusRoute, migration, repairs] = await Promise.all([
     readFile(new URL("../app/line.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/line/webhook/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/api/repairs/[repairId]/status/route.ts", import.meta.url), "utf8"),
     readFile(new URL("../drizzle/0004_customer_line_link.sql", import.meta.url), "utf8"),
+    readFile(new URL("../app/repairs.ts", import.meta.url), "utf8"),
   ]);
   assert.match(line, /LINE_CHANNEL_SECRET|crypto\.subtle\.verify|notifyRepairStatus/);
   assert.match(webhook, /x-line-signature|verifyLineSignature|linkCustomerLine/);
   assert.match(webhook, /searchRepair|isPhone|isRepairId|พบงานซ่อมล่าสุด/);
+  assert.match(webhook, /แจ้งซ่อม|ชำระเงิน|ติดต่อร้าน|findLatestRepairByLineUserId/);
+  assert.match(repairs, /findLatestRepairByLineUserId/);
   assert.match(statusRoute, /notifyRepairStatus|recordNotification/);
   assert.match(migration, /line_user_id/);
 });
@@ -194,6 +197,7 @@ test("ships the complete repair customer-experience workflow", async () => {
     readFile(new URL("../app/line.ts", import.meta.url), "utf8"),
   ]);
   assert.match(schema + migration, /repairMedia|repairParts|repairQuotes|warranties|reviews|repair_media|repair_parts|repair_quotes/);
+  assert.match(dashboard, /งานวันนี้|queue-focus|advancingId/);
   assert.match(wizard, /otherSymptom|โปรดอธิบายอาการอื่น/);
   assert.match(wizard, /customer-priority|priority==="urgent"|การเลือกเร่งด่วนยังไม่ใช่การยืนยัน/);
   assert.match(repairs, /input\.priority/);
@@ -212,7 +216,7 @@ test("ships the complete repair customer-experience workflow", async () => {
   const richMenuImage = await stat(new URL("../public/line-rich-menu-v2.jpg", import.meta.url));
   assert.ok(richMenuImage.size < 1024 * 1024);
   assert.match(dashboard, /line-rich-menu-v2\.jpg|0924400919|richMenuError/);
-  assert.match(line, /\[480, 480, 480, 480\]|tel:0924400919|Main Menu v2/);
+  assert.match(line, /type: "message"|แจ้งซ่อม|เช็กสถานะ|ชำระเงิน|ติดต่อร้าน/);
 });
 
 test("shows approved customer reviews publicly without exposing full names", async () => {

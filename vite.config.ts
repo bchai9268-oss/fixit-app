@@ -5,8 +5,12 @@ import { sites } from "./build/sites-vite-plugin";
 
 const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
   "00000000-0000-4000-8000-000000000000";
+const CLOUDFLARE_D1_DATABASE_ID =
+  "3a28e41f-3cd3-4602-be84-fe0d6a5c92b4";
 
 const { d1, r2 } = hostingConfig;
+const isCloudflareDeploy = process.env.CLOUDFLARE_DEPLOY === "1";
+const r2BucketName = process.env.CLOUDFLARE_R2_BUCKET_NAME;
 
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
@@ -19,15 +23,17 @@ const localBindingConfig = {
         {
           binding: d1,
           database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_id: isCloudflareDeploy
+            ? CLOUDFLARE_D1_DATABASE_ID
+            : SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
         },
       ]
     : [],
-  r2_buckets: r2
+  r2_buckets: r2 && r2BucketName
     ? [
         {
           binding: r2,
-          bucket_name: "site-creator-r2",
+          bucket_name: r2BucketName,
         },
       ]
     : [],
@@ -44,9 +50,10 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
-    server: isCodexSeatbeltSandbox
-      ? { watch: { useFsEvents: false, usePolling: true } }
-      : undefined,
+    server: {
+      ...(process.env.VITE_HOST ? { host: process.env.VITE_HOST } : {}),
+      ...(isCodexSeatbeltSandbox ? { watch: { useFsEvents: false, usePolling: true } } : {}),
+    },
     plugins: [
       vinext(),
       sites(),

@@ -119,6 +119,13 @@ export async function searchRepair(query: string): Promise<RepairJob | null> {
   return row ? withHistory(row) : null;
 }
 
+export async function findLatestRepairByLineUserId(lineUserId: string): Promise<RepairJob | null> {
+  const row = await db().prepare(`SELECT j.*, c.name AS customer_name, c.phone AS phone, c.line_user_id AS line_user_id
+    FROM repair_jobs j JOIN customers c ON c.id = j.customer_id
+    WHERE c.line_user_id = ? ORDER BY j.updated_at DESC LIMIT 1`).bind(lineUserId).first<RepairRow>();
+  return row ? withHistory(row) : null;
+}
+
 export async function listRepairs(): Promise<RepairJob[]> {
   const rows = await db().prepare(`${selectJob} ORDER BY j.updated_at DESC LIMIT 100`).all<RepairRow>();
   return Promise.all(rows.results.map(withHistory));

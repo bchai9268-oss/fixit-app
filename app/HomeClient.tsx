@@ -26,7 +26,7 @@ const copy = {
       ["ติดตามได้ตลอด", "รู้ความคืบหน้าของเครื่องโดยใช้รหัสงานซ่อม"],
       ["ข้อมูลโปร่งใส", "แสดงสถานะและช่วงราคาประเมินอย่างชัดเจน"],
     ],
-    lineLabel: "แชตกับร้านทางไลน์", chat: "แชตกับเรา", storeKicker: "หน้าร้านของเรา", storeTitle: "FixIt Online พร้อมดูแลอุปกรณ์ของคุณ", storeIllustration: "ภาพอินโฟกราฟิกประกอบร้าน FixIt Online", illustrationNote: "ภาพประกอบเพื่อแสดงบรรยากาศการให้บริการ", addressLabel: "ที่อยู่ร้าน", address: "บ้านเลขที่ 37 ม.7 ตำบลลาโละ อำเภอรือเสาะ จังหวัดนราธิวาส 96150", hoursLabel: "เวลาเปิด–ปิด", hours: "ทุกวัน 08:00–18:00 น.", map: "เปิดแผนที่ →", reviewKicker: "รีวิวสั้นจากลูกค้า", reviewTitle: "เสียงจริงจากงานซ่อมที่ยืนยันแล้ว", newsKicker: "ข่าวสารจากร้าน", newsTitle: "อัปเดตบริการและคำแนะนำล่าสุด", readMore: "อ่านรายละเอียด",
+    lineLabel: "แชตกับร้านทางไลน์", chat: "แชตกับเรา", lineFirstTitle: "ลูกค้าใช้งานผ่าน LINE ได้ง่ายกว่า", lineFirstBody: "แจ้งซ่อม เช็กสถานะ ชำระเงิน และติดต่อร้านได้จากเมนู LINE เดียว", lineFirstAction: "เปิด LINE ของร้าน", storeKicker: "หน้าร้านของเรา", storeTitle: "FixIt Online พร้อมดูแลอุปกรณ์ของคุณ", storeIllustration: "ภาพอินโฟกราฟิกประกอบร้าน FixIt Online", illustrationNote: "ภาพประกอบเพื่อแสดงบรรยากาศการให้บริการ", addressLabel: "ที่อยู่ร้าน", address: "บ้านเลขที่ 37 ม.7 ตำบลลาโละ อำเภอรือเสาะ จังหวัดนราธิวาส 96150", hoursLabel: "เวลาเปิด–ปิด", hours: "ทุกวัน 08:00–18:00 น.", map: "เปิดแผนที่ →", reviewKicker: "รีวิวสั้นจากลูกค้า", reviewTitle: "เสียงจริงจากงานซ่อมที่ยืนยันแล้ว", newsKicker: "ข่าวสารจากร้าน", newsTitle: "อัปเดตบริการและคำแนะนำล่าสุด", readMore: "อ่านรายละเอียด",
   },
   en: {
     homeLabel: "FixIt Online home", adminLabel: "Admin sign in", languageLabel: "Switch language to Thai",
@@ -38,7 +38,7 @@ const copy = {
       ["Track every step", "Use your repair ID to follow the latest progress"],
       ["Clear information", "See repair status and estimated price range clearly"],
     ],
-    lineLabel: "Chat with the shop on LINE", chat: "Chat with us", storeKicker: "Our service location", storeTitle: "FixIt Online is ready to care for your devices", storeIllustration: "FixIt Online storefront infographic illustration", illustrationNote: "Illustration representing our service atmosphere", addressLabel: "Shop address", address: "37 Moo 7, Lalo Subdistrict, Rueso District, Narathiwat 96150", hoursLabel: "Opening hours", hours: "Daily, 08:00–18:00", map: "Open map →", reviewKicker: "Quick customer reviews", reviewTitle: "Verified voices from real repairs", newsKicker: "Shop updates", newsTitle: "Latest services and useful advice", readMore: "Read details",
+    lineLabel: "Chat with the shop on LINE", chat: "Chat with us", lineFirstTitle: "The easiest way to use FixIt is LINE", lineFirstBody: "Request a repair, track status, pay, and contact the shop from one LINE menu", lineFirstAction: "Open shop LINE", storeKicker: "Our service location", storeTitle: "FixIt Online is ready to care for your devices", storeIllustration: "FixIt Online storefront infographic illustration", illustrationNote: "Illustration representing our service atmosphere", addressLabel: "Shop address", address: "37 Moo 7, Lalo Subdistrict, Rueso District, Narathiwat 96150", hoursLabel: "Opening hours", hours: "Daily, 08:00–18:00", map: "Open map →", reviewKicker: "Quick customer reviews", reviewTitle: "Verified voices from real repairs", newsKicker: "Shop updates", newsTitle: "Latest services and useful advice", readMore: "Read details",
   },
 } as const;
 
@@ -86,6 +86,7 @@ export default function HomeClient() {
         <p className="customer-kicker">{text.kicker}</p>
         <h1>FixIt Online</h1>
         <h2>{text.subtitle} <em>{text.expert}</em></h2>
+        <aside className="line-first-banner"><span className="line-icon">LINE</span><div><strong>{text.lineFirstTitle}</strong><p>{text.lineFirstBody}</p></div><a href="/api/line/chat" target="_blank" rel="noreferrer">{text.lineFirstAction} →</a></aside>
         <form className="repair-search-card" id="track" onSubmit={search}>
           <label htmlFor="repair-search">{text.searchLabel}</label>
           <div><input id="repair-search" className={message?"invalid":""} aria-invalid={Boolean(message)} aria-describedby={message?"repair-search-error":undefined} value={query} onChange={(event) => { setQuery(event.target.value); setMessage(""); }} placeholder={text.searchPlaceholder} /><button disabled={searching}>{searching ? text.searching : text.search}</button></div>

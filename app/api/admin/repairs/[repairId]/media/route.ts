@@ -9,6 +9,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ rep
   const { repairId: encodedId } = await params;
   const repairId = decodeURIComponent(encodedId);
   if (!(await getRepair(repairId))) return Response.json({ error: "ไม่พบงานซ่อม" }, { status: 404 });
+  if (!env.UPLOADS) return Response.json({ error: "ระบบจัดเก็บรูปภาพยังไม่พร้อมใช้งาน" }, { status: 503 });
   const form = await request.formData();
   const file = form.get("file");
   const kind = String(form.get("kind") ?? "before") as "before" | "after" | "part";

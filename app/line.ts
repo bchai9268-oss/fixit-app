@@ -94,10 +94,10 @@ export async function installDefaultRichMenu(origin: string): Promise<{ ok: bool
   const width = 1920;
   const height = 819;
   const cellWidths = [480, 480, 480, 480];
-  const links = ["/repair/new?device=phone", "/#track", "/payment", "tel:0924400919"];
   let x = 0;
   const areas = cellWidths.map((cellWidth, index) => {
-    const area = { bounds: { x, y: 0, width: cellWidth, height }, action: { type: "uri", label: ["แจ้งซ่อม", "เช็กสถานะ", "ชำระเงิน", "ติดต่อร้าน"][index], uri: new URL(links[index], origin).toString() } };
+    const menuCommands = ["แจ้งซ่อม", "เช็กสถานะ", "ชำระเงิน", "ติดต่อร้าน"];
+    const area = { bounds: { x, y: 0, width: cellWidth, height }, action: { type: "message", label: menuCommands[index], text: menuCommands[index] } };
     x += cellWidth;
     return area;
   });
