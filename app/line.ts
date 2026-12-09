@@ -121,7 +121,7 @@ export async function installDefaultRichMenu(origin: string): Promise<{ ok: bool
   return setDefault.ok ? { ok: true, richMenuId } : { ok: false, error: await lineError(setDefault, "default"), richMenuId };
 }
 
-export async function installAdminRichMenu(origin: string): Promise<{ ok: boolean; error?: string; richMenuId?: string }> {
+export async function installAdminRichMenu(origin: string, imageBytes?: ArrayBuffer): Promise<{ ok: boolean; error?: string; richMenuId?: string }> {
   const token = channelToken();
   const recipient = defaultRecipient();
   if (!token) return { ok: false, error: "missing-token" };
@@ -152,11 +152,9 @@ export async function installAdminRichMenu(origin: string): Promise<{ ok: boolea
     });
     if (!create.ok) return { ok: false, error: await lineError(create, "create") };
     ({ richMenuId } = await create.json() as { richMenuId: string });
-    const assetRequest = new Request(new URL("/line-rich-menu-admin.jpg", origin), { headers: { Accept: "image/jpeg" } });
-    const image = await fetch(assetRequest);
-    if (!image.ok) { await removeIncompleteMenu(); return { ok: false, error: `image-unavailable:${image.status}`, richMenuId }; }
+    if (!imageBytes || imageBytes.byteLength === 0) { await removeIncompleteMenu(); return { ok: false, error: "missing-image", richMenuId }; }
     const upload = await fetch(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, {
-      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg" }, signal: controller.signal, body: await image.arrayBuffer(),
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg" }, signal: controller.signal, body: imageBytes,
     });
     if (!upload.ok) { const error = await lineError(upload, "upload"); await removeIncompleteMenu(); return { ok: false, error, richMenuId }; }
     const assign = await fetch(`https://api.line.me/v2/bot/user/${encodeURIComponent(recipient)}/richmenu/${encodeURIComponent(richMenuId)}`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, signal: controller.signal });
