@@ -140,7 +140,7 @@ export async function installAdminRichMenu(origin: string): Promise<{ ok: boolea
     return `${step}:${response.status}${detail ? ` ${detail}` : ""}`;
   };
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), 30000);
   let richMenuId = "";
   const removeIncompleteMenu = () => richMenuId ? fetch(`https://api.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined) : Promise.resolve();
   try {
@@ -162,7 +162,9 @@ export async function installAdminRichMenu(origin: string): Promise<{ ok: boolea
     return assign.ok ? { ok: true, richMenuId } : { ok: false, error: await lineError(assign, "assign"), richMenuId };
   } catch (error) {
     await removeIncompleteMenu();
-    return { ok: false, error: error instanceof Error && error.name === "AbortError" ? "timeout: LINE API ใช้เวลานานเกินไป" : "network-error: ติดต่อ LINE API ไม่สำเร็จ", richMenuId: richMenuId || undefined };
+    const errorName = typeof error === "object" && error && "name" in error ? String((error as { name?: unknown }).name) : "";
+    const errorMessage = error instanceof Error ? error.message : "";
+    return { ok: false, error: errorName === "AbortError" || errorMessage.toLowerCase().includes("abort") ? "timeout: LINE API ใช้เวลานานเกินไป" : `network-error: ติดต่อ LINE API ไม่สำเร็จ${errorMessage ? ` (${errorMessage.slice(0, 120)})` : ""}`, richMenuId: richMenuId || undefined };
   } finally {
     clearTimeout(timeout);
   }
