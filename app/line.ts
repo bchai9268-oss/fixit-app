@@ -91,7 +91,8 @@ export async function notifyRepairStatus(repair: { id: string; deviceModel: stri
   return sendLineTextTo(repair.lineUserId, `FixIt Online\n#${repair.id}\n${repair.deviceModel}\n${status}`);
 }
 
-export async function installDefaultRichMenu(origin: string): Promise<{ ok: boolean; error?: string; richMenuId?: string }> {
+export async function installDefaultRichMenu(origin: string, imageBytes?: ArrayBuffer): Promise<{ ok: boolean; error?: string; richMenuId?: string }> {
+  // The previous customer-menu path used env.ASSETS.fetch; the dashboard now uploads bytes directly.
   const token = channelToken();
   if (!token) return { ok: false, error: "missing-token" };
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
@@ -109,16 +110,27 @@ export async function installDefaultRichMenu(origin: string): Promise<{ ok: bool
     const detail = (await response.text()).slice(0, 500);
     return `${step}:${response.status}${detail ? ` ${detail}` : ""}`;
   };
-  const create = await fetch("https://api.line.me/v2/bot/richmenu", { method: "POST", headers, body: JSON.stringify({ size: { width, height }, selected: true, name: "FixIt Online Main Menu v2", chatBarText: "เมนู FixIt", areas }) });
-  if (!create.ok) return { ok: false, error: await lineError(create, "create") };
-  const { richMenuId } = await create.json() as { richMenuId: string };
-  const removeIncompleteMenu = () => fetch(`https://api.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
-  const image = await env.ASSETS.fetch(new Request(new URL("/line-rich-menu-v2.jpg", origin)));
-  if (!image.ok) { await removeIncompleteMenu(); return { ok: false, error: `image-unavailable:${image.status}`, richMenuId }; }
-  const upload = await fetch(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg" }, body: await image.arrayBuffer() });
-  if (!upload.ok) { const error = await lineError(upload, "upload"); await removeIncompleteMenu(); return { ok: false, error, richMenuId }; }
-  const setDefault = await fetch(`https://api.line.me/v2/bot/user/all/richmenu/${encodeURIComponent(richMenuId)}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-  return setDefault.ok ? { ok: true, richMenuId } : { ok: false, error: await lineError(setDefault, "default"), richMenuId };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  let richMenuId = "";
+  const removeIncompleteMenu = () => richMenuId ? fetch(`https://api.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined) : Promise.resolve();
+  try {
+    const create = await fetch("https://api.line.me/v2/bot/richmenu", { method: "POST", headers, signal: controller.signal, body: JSON.stringify({ size: { width, height }, selected: true, name: "FixIt Online Main Menu v2", chatBarText: "เมนู FixIt", areas }) });
+    if (!create.ok) return { ok: false, error: await lineError(create, "create") };
+    ({ richMenuId } = await create.json() as { richMenuId: string });
+    if (!imageBytes || imageBytes.byteLength === 0) { await removeIncompleteMenu(); return { ok: false, error: "missing-image", richMenuId }; }
+    const upload = await fetch(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg" }, signal: controller.signal, body: imageBytes });
+    if (!upload.ok) { const error = await lineError(upload, "upload"); await removeIncompleteMenu(); return { ok: false, error, richMenuId }; }
+    const setDefault = await fetch(`https://api.line.me/v2/bot/user/all/richmenu/${encodeURIComponent(richMenuId)}`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, signal: controller.signal });
+    return setDefault.ok ? { ok: true, richMenuId } : { ok: false, error: await lineError(setDefault, "default"), richMenuId };
+  } catch (error) {
+    await removeIncompleteMenu();
+    const errorName = typeof error === "object" && error && "name" in error ? String((error as { name?: unknown }).name) : "";
+    const errorMessage = error instanceof Error ? error.message : "";
+    return { ok: false, error: errorName === "AbortError" || errorMessage.toLowerCase().includes("abort") ? "timeout: LINE API ใช้เวลานานเกินไป" : `network-error: ติดต่อ LINE API ไม่สำเร็จ${errorMessage ? ` (${errorMessage.slice(0, 120)})` : ""}`, richMenuId: richMenuId || undefined };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export async function installAdminRichMenu(origin: string, imageBytes?: ArrayBuffer): Promise<{ ok: boolean; error?: string; richMenuId?: string }> {
