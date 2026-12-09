@@ -139,20 +139,31 @@ export async function installAdminRichMenu(origin: string): Promise<{ ok: boolea
     const detail = (await response.text()).slice(0, 500);
     return `${step}:${response.status}${detail ? ` ${detail}` : ""}`;
   };
-  const create = await fetch("https://api.line.me/v2/bot/richmenu", {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ size: { width, height }, selected: false, name: "FixIt Online Admin Menu", chatBarText: "เมนูแอดมิน", areas }),
-  });
-  if (!create.ok) return { ok: false, error: await lineError(create, "create") };
-  const { richMenuId } = await create.json() as { richMenuId: string };
-  const removeIncompleteMenu = () => fetch(`https://api.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
-  const image = await env.ASSETS.fetch(new Request(new URL("/line-rich-menu-v2.jpg", origin)));
-  if (!image.ok) { await removeIncompleteMenu(); return { ok: false, error: `image-unavailable:${image.status}`, richMenuId }; }
-  const upload = await fetch(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, {
-    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg" }, body: await image.arrayBuffer(),
-  });
-  if (!upload.ok) { const error = await lineError(upload, "upload"); await removeIncompleteMenu(); return { ok: false, error, richMenuId }; }
-  const assign = await fetch(`https://api.line.me/v2/bot/user/${encodeURIComponent(recipient)}/richmenu/${encodeURIComponent(richMenuId)}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
-  return assign.ok ? { ok: true, richMenuId } : { ok: false, error: await lineError(assign, "assign"), richMenuId };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  let richMenuId = "";
+  const removeIncompleteMenu = () => richMenuId ? fetch(`https://api.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined) : Promise.resolve();
+  try {
+    const create = await fetch("https://api.line.me/v2/bot/richmenu", {
+      method: "POST",
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({ size: { width, height }, selected: false, name: "FixIt Online Admin Menu", chatBarText: "เมนูแอดมิน", areas }),
+    });
+    if (!create.ok) return { ok: false, error: await lineError(create, "create") };
+    ({ richMenuId } = await create.json() as { richMenuId: string });
+    const image = await env.ASSETS.fetch(new Request(new URL("/line-rich-menu-admin.jpg", origin)));
+    if (!image.ok) { await removeIncompleteMenu(); return { ok: false, error: `image-unavailable:${image.status}`, richMenuId }; }
+    const upload = await fetch(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg" }, signal: controller.signal, body: await image.arrayBuffer(),
+    });
+    if (!upload.ok) { const error = await lineError(upload, "upload"); await removeIncompleteMenu(); return { ok: false, error, richMenuId }; }
+    const assign = await fetch(`https://api.line.me/v2/bot/user/${encodeURIComponent(recipient)}/richmenu/${encodeURIComponent(richMenuId)}`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, signal: controller.signal });
+    return assign.ok ? { ok: true, richMenuId } : { ok: false, error: await lineError(assign, "assign"), richMenuId };
+  } catch (error) {
+    await removeIncompleteMenu();
+    return { ok: false, error: error instanceof Error && error.name === "AbortError" ? "timeout: LINE API ใช้เวลานานเกินไป" : "network-error: ติดต่อ LINE API ไม่สำเร็จ", richMenuId: richMenuId || undefined };
+  } finally {
+    clearTimeout(timeout);
+  }
 }
