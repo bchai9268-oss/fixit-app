@@ -29,7 +29,7 @@ export async function POST(request: Request) {
           const jobs = (await listRepairs()).filter(job => job.status === "received");
           const ids = jobs.slice(0, 6).map(job => `#${job.id}${job.priority === "urgent" ? " ⚡" : ""}`).join("\n");
           await replyLineText(event.replyToken, `งานใหม่ ${jobs.length} งาน${ids ? `\n${ids}` : "\nไม่มีงานใหม่"}\n\nเปิดจัดการ: ${adminUrl}`);
-        } else if (["กำลังซ่อม", "กำลังดำเนินการ"].includes(normalized)) {
+        } else if (["กำลังซ่อม", "กำลังดำเนินการ", "เช็กสถานะ", "เช็คสถานะ"].includes(normalized)) {
           const jobs = (await listRepairs()).filter(job => job.status === "checking" || job.status === "repairing");
           const ids = jobs.slice(0, 6).map(job => `#${job.id}`).join("\n");
           await replyLineText(event.replyToken, `กำลังดำเนินการ ${jobs.length} งาน${ids ? `\n${ids}` : "\nไม่มีงานค้าง"}\n\nเปิดจัดการ: ${adminUrl}`);

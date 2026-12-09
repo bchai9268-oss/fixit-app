@@ -129,8 +129,8 @@ export async function installAdminRichMenu(origin: string): Promise<{ ok: boolea
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   const width = 1920;
   const height = 819;
-  const cellWidth = 384;
-  const labels = ["งานใหม่", "กำลังซ่อม", "รออนุมัติราคา", "รอตรวจสลิป", "หน้าแอดมิน"];
+  const cellWidth = 480;
+  const labels = ["แจ้งซ่อม", "เช็กสถานะ", "ชำระเงิน", "หน้าแอดมิน"];
   const areas = labels.map((label, index) => ({
     bounds: { x: index * cellWidth, y: 0, width: cellWidth, height },
     action: { type: "message", label, text: label },
@@ -147,10 +147,10 @@ export async function installAdminRichMenu(origin: string): Promise<{ ok: boolea
   if (!create.ok) return { ok: false, error: await lineError(create, "create") };
   const { richMenuId } = await create.json() as { richMenuId: string };
   const removeIncompleteMenu = () => fetch(`https://api.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
-  const image = await env.ASSETS.fetch(new Request(new URL("/line-rich-menu.png", origin)));
+  const image = await env.ASSETS.fetch(new Request(new URL("/line-rich-menu-v2.jpg", origin)));
   if (!image.ok) { await removeIncompleteMenu(); return { ok: false, error: `image-unavailable:${image.status}`, richMenuId }; }
   const upload = await fetch(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, {
-    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/png" }, body: await image.arrayBuffer(),
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg" }, body: await image.arrayBuffer(),
   });
   if (!upload.ok) { const error = await lineError(upload, "upload"); await removeIncompleteMenu(); return { ok: false, error, richMenuId }; }
   const assign = await fetch(`https://api.line.me/v2/bot/user/${encodeURIComponent(recipient)}/richmenu/${encodeURIComponent(richMenuId)}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
