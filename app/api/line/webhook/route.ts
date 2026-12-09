@@ -1,5 +1,6 @@
-import { findLatestRepairByLineUserId, linkCustomerLine, getRepair, searchRepair } from "../../../repairs";
-import { replyLineText, verifyLineSignature } from "../../../line";
+import { findLatestRepairByLineUserId, linkCustomerLine, getRepair, listRepairs, searchRepair } from "../../../repairs";
+import { listPayments } from "../../../payments";
+import { isAdminLineUser, replyLineText, verifyLineSignature } from "../../../line";
 
 type LineEvent = { type?: string; replyToken?: string; source?: { userId?: string }; message?: { type?: string; text?: string } };
 
@@ -21,6 +22,36 @@ export async function POST(request: Request) {
     const text = event.message.text?.trim() ?? "";
     const normalized = text.toLowerCase().replace(/\s+/g, "");
     const siteOrigin = new URL(request.url).origin;
+    if (isAdminLineUser(event.source.userId)) {
+      try {
+        const adminUrl = new URL("/admin", siteOrigin).toString();
+        if (["งานใหม่", "แจ้งซ่อม", "งานด่วน"].includes(normalized)) {
+          const jobs = (await listRepairs()).filter(job => job.status === "received");
+          const ids = jobs.slice(0, 6).map(job => `#${job.id}${job.priority === "urgent" ? " ⚡" : ""}`).join("\n");
+          await replyLineText(event.replyToken, `งานใหม่ ${jobs.length} งาน${ids ? `\n${ids}` : "\nไม่มีงานใหม่"}\n\nเปิดจัดการ: ${adminUrl}`);
+        } else if (["กำลังซ่อม", "กำลังดำเนินการ"].includes(normalized)) {
+          const jobs = (await listRepairs()).filter(job => job.status === "checking" || job.status === "repairing");
+          const ids = jobs.slice(0, 6).map(job => `#${job.id}`).join("\n");
+          await replyLineText(event.replyToken, `กำลังดำเนินการ ${jobs.length} งาน${ids ? `\n${ids}` : "\nไม่มีงานค้าง"}\n\nเปิดจัดการ: ${adminUrl}`);
+        } else if (["รออนุมัติราคา", "อนุมัติราคา"].includes(normalized)) {
+          const jobs = (await listRepairs()).filter(job => job.quote?.status === "pending");
+          const ids = jobs.slice(0, 6).map(job => `#${job.id}`).join("\n");
+          await replyLineText(event.replyToken, `รอลูกค้าอนุมัติราคา ${jobs.length} งาน${ids ? `\n${ids}` : "\nไม่มีรายการค้าง"}\n\nเปิดจัดการ: ${adminUrl}`);
+        } else if (["รอตรวจสลิป", "ชำระเงิน", "ตรวจสลิป"].includes(normalized)) {
+          const payments = (await listPayments()).filter(payment => payment.status === "pending");
+          const ids = payments.slice(0, 6).map(payment => `#${payment.repairId}`).join("\n");
+          await replyLineText(event.replyToken, `รอตรวจหลักฐานชำระเงิน ${payments.length} รายการ${ids ? `\n${ids}` : "\nไม่มีรายการค้าง"}\n\nเปิดจัดการ: ${adminUrl}`);
+        } else if (["หน้าแอดมิน", "แอดมิน", "เมนูแอดมิน"].includes(normalized)) {
+          await replyLineText(event.replyToken, `เปิดระบบจัดการงานซ่อมแอดมิน\n${adminUrl}`);
+        } else {
+          await replyLineText(event.replyToken, `เมนูแอดมิน\nพิมพ์: งานใหม่, กำลังซ่อม, รออนุมัติราคา, รอตรวจสลิป หรือ หน้าแอดมิน\n\nเปิดระบบ: ${adminUrl}`);
+        }
+      } catch (error) {
+        console.error("LINE admin menu command failed", error);
+        await replyLineText(event.replyToken, "ไม่สามารถโหลดข้อมูลแอดมินได้ กรุณาเปิดหน้าเว็บแอดมินเพื่อตรวจสอบ");
+      }
+      return;
+    }
     if (["แจ้งซ่อม", "แจ้งซ่อมทันที", "repair"].includes(normalized)) {
       await replyLineText(event.replyToken, `เริ่มแจ้งซ่อมกับ FixIt Online ได้ที่นี่\n${new URL("/repair/new?device=phone&from=line", siteOrigin).toString()}\n\nกรอกข้อมูลอุปกรณ์ อาการเสีย และเลือกความเร่งด่วนได้ในหน้าเดียว`);
       return;

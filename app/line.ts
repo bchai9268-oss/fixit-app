@@ -52,6 +52,10 @@ export async function sendLineTextTo(to: string, text: string): Promise<{ ok: bo
   return response.ok ? { ok: true } : { ok: false, error: `LINE API ${response.status}` };
 }
 
+export function isAdminLineUser(userId: string): boolean {
+  return Boolean(userId && defaultRecipient() && userId === defaultRecipient());
+}
+
 export async function replyLineText(replyToken: string, text: string): Promise<boolean> {
   const token = channelToken();
   if (!token) return false;
@@ -115,4 +119,40 @@ export async function installDefaultRichMenu(origin: string): Promise<{ ok: bool
   if (!upload.ok) { const error = await lineError(upload, "upload"); await removeIncompleteMenu(); return { ok: false, error, richMenuId }; }
   const setDefault = await fetch(`https://api.line.me/v2/bot/user/all/richmenu/${encodeURIComponent(richMenuId)}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
   return setDefault.ok ? { ok: true, richMenuId } : { ok: false, error: await lineError(setDefault, "default"), richMenuId };
+}
+
+export async function installAdminRichMenu(origin: string): Promise<{ ok: boolean; error?: string; richMenuId?: string }> {
+  const token = channelToken();
+  const recipient = defaultRecipient();
+  if (!token) return { ok: false, error: "missing-token" };
+  if (!recipient) return { ok: false, error: "missing-recipient" };
+  const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
+  const width = 1920;
+  const height = 819;
+  const cellWidth = 384;
+  const labels = ["งานใหม่", "กำลังซ่อม", "รออนุมัติราคา", "รอตรวจสลิป", "หน้าแอดมิน"];
+  const areas = labels.map((label, index) => ({
+    bounds: { x: index * cellWidth, y: 0, width: cellWidth, height },
+    action: { type: "message", label, text: label },
+  }));
+  const lineError = async (response: Response, step: string) => {
+    const detail = (await response.text()).slice(0, 500);
+    return `${step}:${response.status}${detail ? ` ${detail}` : ""}`;
+  };
+  const create = await fetch("https://api.line.me/v2/bot/richmenu", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ size: { width, height }, selected: false, name: "FixIt Online Admin Menu", chatBarText: "เมนูแอดมิน", areas }),
+  });
+  if (!create.ok) return { ok: false, error: await lineError(create, "create") };
+  const { richMenuId } = await create.json() as { richMenuId: string };
+  const removeIncompleteMenu = () => fetch(`https://api.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).catch(() => undefined);
+  const image = await env.ASSETS.fetch(new Request(new URL("/line-rich-menu.png", origin)));
+  if (!image.ok) { await removeIncompleteMenu(); return { ok: false, error: `image-unavailable:${image.status}`, richMenuId }; }
+  const upload = await fetch(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/png" }, body: await image.arrayBuffer(),
+  });
+  if (!upload.ok) { const error = await lineError(upload, "upload"); await removeIncompleteMenu(); return { ok: false, error, richMenuId }; }
+  const assign = await fetch(`https://api.line.me/v2/bot/user/${encodeURIComponent(recipient)}/richmenu/${encodeURIComponent(richMenuId)}`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+  return assign.ok ? { ok: true, richMenuId } : { ok: false, error: await lineError(assign, "assign"), richMenuId };
 }
