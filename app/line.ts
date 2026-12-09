@@ -152,7 +152,8 @@ export async function installAdminRichMenu(origin: string): Promise<{ ok: boolea
     });
     if (!create.ok) return { ok: false, error: await lineError(create, "create") };
     ({ richMenuId } = await create.json() as { richMenuId: string });
-    const image = await env.ASSETS.fetch(new Request(new URL("/line-rich-menu-admin.jpg", origin)));
+    const assetRequest = new Request(new URL("/line-rich-menu-admin.jpg", origin));
+    const image = env.ASSETS?.fetch ? await env.ASSETS.fetch(assetRequest) : await fetch(assetRequest);
     if (!image.ok) { await removeIncompleteMenu(); return { ok: false, error: `image-unavailable:${image.status}`, richMenuId }; }
     const upload = await fetch(`https://api-data.line.me/v2/bot/richmenu/${encodeURIComponent(richMenuId)}/content`, {
       method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "image/jpeg" }, signal: controller.signal, body: await image.arrayBuffer(),
