@@ -54,8 +54,12 @@ function db() {
 }
 
 function repairCode() {
-  const date = new Date();
-  const day = `${date.getFullYear()}`.slice(-2) + `${date.getMonth() + 1}`.padStart(2, "0") + `${date.getDate()}`.padStart(2, "0");
+  // Repair IDs follow the shop's Bangkok calendar, not the Worker runtime's UTC date.
+  const dateParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(dateParts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+  const day = `${String(values.year).slice(-2)}${values.month}${values.day}`;
   return `REP-${day}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
 }
 

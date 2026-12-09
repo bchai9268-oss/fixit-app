@@ -16,7 +16,12 @@ export async function POST(request: Request) {
   const signature = request.headers.get("x-line-signature") ?? "";
   if (!(await verifyLineSignature(body, signature))) return new Response("Invalid signature", { status: 401 });
 
-  const payload = JSON.parse(body) as { events?: LineEvent[] };
+  let payload: { events?: LineEvent[] };
+  try {
+    payload = JSON.parse(body) as { events?: LineEvent[] };
+  } catch {
+    return new Response("Invalid JSON", { status: 400 });
+  }
   await Promise.all((payload.events ?? []).map(async (event) => {
     if (event.type !== "message" || event.message?.type !== "text" || !event.source?.userId || !event.replyToken) return;
     const text = event.message.text?.trim() ?? "";

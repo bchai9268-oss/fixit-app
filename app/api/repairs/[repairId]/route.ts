@@ -20,7 +20,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ re
   const priority = String(body.priority ?? "normal") as "urgent" | "normal" | "low";
   const paymentStatus = String(body.paymentStatus ?? "unpaid") as "unpaid" | "pending" | "paid";
   if (!["urgent", "normal", "low"].includes(priority) || !["unpaid", "pending", "paid"].includes(paymentStatus)) return Response.json({ error: "ข้อมูลไม่ถูกต้อง" }, { status: 400 });
-  const numberOrNull = (value: unknown) => value === "" || value == null ? null : Math.max(0, Number(value));
+  const numberOrNull = (value: unknown) => {
+    if (value === "" || value == null) return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.max(0, number) : null;
+  };
   const { repairId } = await params;
   const repair = await updateRepairDetails(decodeURIComponent(repairId), {
     priority, paymentStatus, estimatedMin: numberOrNull(body.estimatedMin), estimatedMax: numberOrNull(body.estimatedMax),

@@ -49,7 +49,9 @@ export async function sendLineTextTo(to: string, text: string): Promise<{ ok: bo
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ to, messages: [{ type: "text", text: text.slice(0, 5000) }] }),
   });
-  return response.ok ? { ok: true } : { ok: false, error: `LINE API ${response.status}` };
+  if (response.ok) return { ok: true };
+  const detail = (await response.text()).slice(0, 300);
+  return { ok: false, error: `LINE API ${response.status}${detail ? ` ${detail}` : ""}` };
 }
 
 export function isAdminLineUser(userId: string): boolean {
