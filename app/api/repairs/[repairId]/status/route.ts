@@ -1,6 +1,6 @@
 import { getAdminSession } from "../../../../admin-auth";
 import { recordNotification, repairStatuses, updateRepairStatus } from "../../../../repairs";
-import { notifyRepairStatus } from "../../../../line";
+import { notifyRepairStatus, sendLineText } from "../../../../line";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ repairId: string }> }) {
   if (!(await getAdminSession())) return Response.json({ error: "กรุณาเข้าสู่ระบบแอดมิน" }, { status: 401 });
@@ -18,6 +18,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ re
       } catch (notificationError) {
         console.error("LINE status notification failed", notificationError);
       }
+    }
+    if (repair?.status === "completed") {
+      void sendLineText(`🎉 งานซ่อมเสร็จแล้ว\n#${repair.id}`)
+        .catch(error => console.error("LINE admin completion notification failed", error));
     }
     return repair ? Response.json({ repair }) : Response.json({ error: "ไม่พบงานซ่อม" }, { status: 404 });
   } catch (error) {

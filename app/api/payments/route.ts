@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { createPayment } from "../../payments";
 import { getRepair } from "../../repairs";
+import { sendLineText } from "../../line";
 
 const allowedTypes = new Set(["image/jpeg", "image/png"]);
 const maxSize = 5 * 1024 * 1024;
@@ -26,6 +27,8 @@ export async function POST(request: Request) {
   await env.UPLOADS.put(key, await slip.arrayBuffer(), { httpMetadata: { contentType: slip.type }, customMetadata: { repairId: repair.id } });
   try {
     const payment = await createPayment({ repairId: repair.id, amount: repair.finalPrice, method, slipKey: key, originalName: slip.name.slice(0, 180), contentType: slip.type });
+    void sendLineText(`💳 มีหลักฐานการชำระเงินใหม่\n#${repair.id}`)
+      .catch(error => console.error("LINE admin payment notification failed", error));
     return Response.json({ payment }, { status: 201 });
   } catch (error) {
     await env.UPLOADS.delete(key);
