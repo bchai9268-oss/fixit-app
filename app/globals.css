@@ -493,3 +493,4 @@ html[data-theme="dark"] .job-actions .job-call { color:#8ce7bd; background:#153b
   .queue-focus small { display:block; margin-top:10px; line-height:1.5; }
   .job-actions { grid-template-columns:auto 1fr 1.4fr; }
 }
+@media(max-width:650px){.line-connection-banner{left:12px;right:12px;bottom:78px;max-width:none}}
