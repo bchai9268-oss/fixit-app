@@ -5,6 +5,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ rep
   const { repairId, mediaId } = await params;
   const media = await getRepairMedia(decodeURIComponent(repairId), decodeURIComponent(mediaId));
   if (!media) return new Response("Not found", { status: 404 });
+  if (media.objectKey.startsWith("https://res.cloudinary.com/")) return Response.redirect(media.objectKey, 302);
   if (!env.UPLOADS) return new Response("Storage unavailable", { status: 503 });
   const object = await env.UPLOADS.get(media.objectKey);
   if (!object) return new Response("Not found", { status: 404 });

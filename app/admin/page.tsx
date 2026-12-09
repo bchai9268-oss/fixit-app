@@ -3,9 +3,9 @@ import AdminLogin from "./AdminLogin";
 import { getAdminSession, hasAdminAccount } from "../admin-auth";
 import { listRepairs, listReviews, type RepairJob, type RepairReview } from "../repairs";
 import { getLineConnection } from "../line";
-import { env } from "cloudflare:workers";
 import { listPayments, type PaymentRecord } from "../payments";
 import { listNews, type NewsPost } from "../news";
+import { cloudinaryConfigured } from "../cloudinary";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     let news: NewsPost[] = [];
     try { [jobs, payments, reviews, news] = await Promise.all([listRepairs(), listPayments(), listReviews(), listNews()]); } catch (error) { console.error("Unable to load admin data", error); }
     const lineConnection = await getLineConnection();
-    return <AdminDashboard admin={session} initialJobs={jobs} initialPayments={payments} initialReviews={reviews} initialNews={news} lineConnection={lineConnection} storageConfigured={Boolean(env.UPLOADS)} />;
+    return <AdminDashboard admin={session} initialJobs={jobs} initialPayments={payments} initialReviews={reviews} initialNews={news} lineConnection={lineConnection} storageConfigured={cloudinaryConfigured()} />;
   }
 
   const params = await searchParams;
