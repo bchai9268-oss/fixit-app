@@ -9,8 +9,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ pa
   const { paymentId } = await params;
   const payment = await reviewPayment(decodeURIComponent(paymentId), body.status);
   if (payment) {
-    void sendLineText(`${payment.status === "paid" ? "✅ ยืนยันการชำระเงินแล้ว" : "❌ ปฏิเสธหลักฐานการชำระเงิน"}\n#${payment.repairId}`)
-      .catch(error => console.error("LINE admin payment review notification failed", error));
+    try {
+      const notification = await sendLineText(`${payment.status === "paid" ? "✅ ยืนยันการชำระเงินแล้ว" : "❌ ปฏิเสธหลักฐานการชำระเงิน"}\n#${payment.repairId}`);
+      if (!notification.ok) console.error("LINE admin payment review notification failed", notification.error);
+    } catch (error) {
+      console.error("LINE admin payment review notification failed", error);
+    }
   }
   return payment ? Response.json({ payment }) : Response.json({ error: "not-found" }, { status: 404 });
 }

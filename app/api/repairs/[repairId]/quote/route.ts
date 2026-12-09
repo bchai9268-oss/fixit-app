@@ -9,8 +9,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ re
   const { repairId } = await params;
   const repair = await respondToQuote(decodeURIComponent(repairId), decision as "approved" | "rejected", phoneSuffix);
   if (repair) {
-    void sendLineText(`${decision === "approved" ? "✅ ลูกค้าอนุมัติราคา" : "⚠️ ลูกค้าปฏิเสธราคา"}\n#${repair.id}`)
-      .catch(error => console.error("LINE admin quote notification failed", error));
+    try {
+      const notification = await sendLineText(`${decision === "approved" ? "✅ ลูกค้าอนุมัติราคา" : "⚠️ ลูกค้าปฏิเสธราคา"}\n#${repair.id}`);
+      if (!notification.ok) console.error("LINE admin quote notification failed", notification.error);
+    } catch (error) {
+      console.error("LINE admin quote notification failed", error);
+    }
   }
   return repair ? Response.json({ repair }) : Response.json({ error: "เลขท้ายเบอร์โทรไม่ถูกต้อง" }, { status: 403 });
 }

@@ -20,8 +20,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ re
       }
     }
     if (repair?.status === "completed") {
-      void sendLineText(`🎉 งานซ่อมเสร็จแล้ว\n#${repair.id}`)
-        .catch(error => console.error("LINE admin completion notification failed", error));
+      try {
+        const notification = await sendLineText(`🎉 งานซ่อมเสร็จแล้ว\n#${repair.id}`);
+        if (!notification.ok) console.error("LINE admin completion notification failed", notification.error);
+      } catch (error) {
+        console.error("LINE admin completion notification failed", error);
+      }
     }
     return repair ? Response.json({ repair }) : Response.json({ error: "ไม่พบงานซ่อม" }, { status: 404 });
   } catch (error) {

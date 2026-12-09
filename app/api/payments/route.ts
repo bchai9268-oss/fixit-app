@@ -27,8 +27,12 @@ export async function POST(request: Request) {
   await env.UPLOADS.put(key, await slip.arrayBuffer(), { httpMetadata: { contentType: slip.type }, customMetadata: { repairId: repair.id } });
   try {
     const payment = await createPayment({ repairId: repair.id, amount: repair.finalPrice, method, slipKey: key, originalName: slip.name.slice(0, 180), contentType: slip.type });
-    void sendLineText(`💳 มีหลักฐานการชำระเงินใหม่\n#${repair.id}`)
-      .catch(error => console.error("LINE admin payment notification failed", error));
+    try {
+      const notification = await sendLineText(`💳 มีหลักฐานการชำระเงินใหม่\n#${repair.id}`);
+      if (!notification.ok) console.error("LINE admin payment notification failed", notification.error);
+    } catch (error) {
+      console.error("LINE admin payment notification failed", error);
+    }
     return Response.json({ payment }, { status: 201 });
   } catch (error) {
     await env.UPLOADS.delete(key);

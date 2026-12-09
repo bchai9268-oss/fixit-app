@@ -24,8 +24,12 @@ export async function POST(request: Request) {
       email: String(body.email ?? "").trim(), note: String(body.note ?? "").trim(), priority: priority as "normal" | "urgent",
       deliveryMethod: deliveryMethod as "store" | "shipping", returnAddress, estimatedMin: estimate.totalMin, estimatedMax: estimate.totalMax,
     });
-    void sendLineText(`${priority === "urgent" ? "⚡ งานซ่อมด่วนใหม่" : "🔔 งานซ่อมใหม่"}\n#${repair.id}`)
-      .catch(error => console.error("LINE admin notification failed", error));
+    try {
+      const notification = await sendLineText(`${priority === "urgent" ? "⚡ งานซ่อมด่วนใหม่" : "🔔 งานซ่อมใหม่"}\n#${repair.id}`);
+      if (!notification.ok) console.error("LINE admin notification failed", notification.error);
+    } catch (error) {
+      console.error("LINE admin notification failed", error);
+    }
     return Response.json({ repair }, { status: 201 });
   } catch (error) {
     console.error("create repair failed", error);
