@@ -38,10 +38,6 @@ export async function POST(request: Request) {
           const jobs = (await listRepairs()).filter(job => job.status === "checking" || job.status === "repairing");
           const ids = jobs.slice(0, 6).map(job => `#${job.id}`).join("\n");
           await replyLineText(event.replyToken, `กำลังดำเนินการ ${jobs.length} งาน${ids ? `\n${ids}` : "\nไม่มีงานค้าง"}\n\nเปิดจัดการ: ${adminUrl}`);
-        } else if (["รออนุมัติราคา", "อนุมัติราคา"].includes(normalized)) {
-          const jobs = (await listRepairs()).filter(job => job.quote?.status === "pending");
-          const ids = jobs.slice(0, 6).map(job => `#${job.id}`).join("\n");
-          await replyLineText(event.replyToken, `รอลูกค้าอนุมัติราคา ${jobs.length} งาน${ids ? `\n${ids}` : "\nไม่มีรายการค้าง"}\n\nเปิดจัดการ: ${adminUrl}`);
         } else if (["รอตรวจสลิป", "ชำระเงิน", "ตรวจสลิป"].includes(normalized)) {
           const payments = (await listPayments()).filter(payment => payment.status === "pending");
           const ids = payments.slice(0, 6).map(payment => `#${payment.repairId}`).join("\n");
@@ -49,7 +45,7 @@ export async function POST(request: Request) {
         } else if (["หน้าแอดมิน", "แอดมิน", "เมนูแอดมิน"].includes(normalized)) {
           await replyLineText(event.replyToken, `เปิดระบบจัดการงานซ่อมแอดมิน\n${adminUrl}`);
         } else {
-          await replyLineText(event.replyToken, `เมนูแอดมิน\nพิมพ์: งานใหม่, กำลังซ่อม, รออนุมัติราคา, รอตรวจสลิป หรือ หน้าแอดมิน\n\nเปิดระบบ: ${adminUrl}`);
+          await replyLineText(event.replyToken, `เมนูแอดมิน\nพิมพ์: งานใหม่, กำลังซ่อม, รอตรวจสลิป หรือ หน้าแอดมิน\n\nเปิดระบบ: ${adminUrl}`);
         }
       } catch (error) {
         console.error("LINE admin menu command failed", error);
