@@ -148,12 +148,11 @@ export async function installAdminRichMenu(origin: string, imageBytes?: ArrayBuf
   const width = 1920;
   const height = 819;
   const cellWidth = 480;
+  // Admin rich-menu actions intentionally open the admin web app directly.
   const labels = ["แจ้งซ่อม", "เช็กสถานะ", "ชำระเงิน", "หน้าแอดมิน"];
   const areas = labels.map((label, index) => ({
     bounds: { x: index * cellWidth, y: 0, width: cellWidth, height },
-    action: index === 3
-      ? { type: "uri", label, uri: new URL("/admin", origin).toString() }
-      : { type: "message", label, text: label },
+    action: { type: "uri", label, uri: new URL("/admin", origin).toString() },
   }));
   const lineError = async (response: Response, step: string) => {
     const detail = (await response.text()).slice(0, 500);
