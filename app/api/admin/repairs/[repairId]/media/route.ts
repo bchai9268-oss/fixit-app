@@ -17,7 +17,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ rep
   if (!(file instanceof File) || file.size <= 0 || !allowedTypes.has(file.type) || file.size > 8 * 1024 * 1024 || !["before", "after", "part"].includes(kind)) {
     return Response.json({ error: "รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB" }, { status: 400 });
   }
-  const uploaded = await uploadToCloudinary(file, `fixit/repairs/${repairId}`);
-  const media = await addRepairMedia({ repairId, kind, objectKey: uploaded.secureUrl, originalName: file.name, contentType: file.type, caption });
-  return Response.json({ media }, { status: 201 });
+  try {
+    const uploaded = await uploadToCloudinary(file, `fixit/repairs/${repairId}`);
+    const media = await addRepairMedia({ repairId, kind, objectKey: uploaded.secureUrl, originalName: file.name, contentType: file.type, caption });
+    return Response.json({ media }, { status: 201 });
+  } catch (error) {
+    console.error("repair media upload failed", error);
+    return Response.json({ error: error instanceof Error ? `อัปโหลดรูปไม่สำเร็จ: ${error.message}` : "อัปโหลดรูปไม่สำเร็จ" }, { status: 502 });
+  }
 }

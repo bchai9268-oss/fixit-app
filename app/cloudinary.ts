@@ -38,7 +38,9 @@ export async function uploadToCloudinary(file: File, folder: string): Promise<Cl
   form.set("folder", folder);
   form.set("signature", signature);
   const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, { method: "POST", body: form });
-  const result = await response.json() as { secure_url?: string; public_id?: string; bytes?: number; error?: { message?: string } };
+  const body = await response.text();
+  let result: { secure_url?: string; public_id?: string; bytes?: number; error?: { message?: string } } = {};
+  try { result = body ? JSON.parse(body) : {}; } catch { throw new Error(`Cloudinary returned an invalid response (${response.status})`); }
   if (!response.ok || !result.secure_url || !result.public_id) throw new Error(result.error?.message || "Cloudinary upload failed");
   return { publicId: result.public_id, secureUrl: result.secure_url, contentType: file.type, bytes: result.bytes ?? file.size };
 }
