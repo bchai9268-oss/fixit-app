@@ -57,6 +57,13 @@ export async function POST(request: Request) {
       return;
     }
     if (["เช็กสถานะ", "เช็คสถานะ", "สถานะ", "track"].includes(normalized)) {
+      const linkedRepair = await findLatestRepairByLineUserId(event.source.userId);
+      if (linkedRepair) {
+        const status = statusLabels[linkedRepair.status] ?? linkedRepair.status;
+        const price = linkedRepair.finalPrice ?? linkedRepair.estimatedMin;
+        await replyLineText(event.replyToken, `งานซ่อมล่าสุด\n#${linkedRepair.id}\nอุปกรณ์: ${linkedRepair.deviceModel}\nสถานะ: ${status}${price ? `\nราคา: ${price.toLocaleString("th-TH")} บาท` : ""}\nดูรายละเอียด: ${new URL(`/repair/status/${encodeURIComponent(linkedRepair.id)}`, siteOrigin).toString()}`);
+        return;
+      }
       await replyLineText(event.replyToken, "เช็กสถานะงานซ่อมได้ทันที\nส่งเบอร์โทรหรือรหัสใบส่งซ่อม เช่น\n0812345678\nREP-260812-AB12\n\nหากต้องการรับแจ้งเตือนอัตโนมัติ พิมพ์ LINK รหัสงาน เลขท้ายเบอร์โทร 4 หลัก");
       return;
     }
@@ -93,7 +100,8 @@ export async function POST(request: Request) {
       const status = statusLabels[repair.status] ?? repair.status;
       const price = repair.finalPrice ?? repair.estimatedMin;
       const statusUrl = new URL(`/repair/status/${encodeURIComponent(repair.id)}`, request.url).toString();
-      await replyLineText(event.replyToken, `พบงานซ่อมล่าสุด\n#${repair.id}\nอุปกรณ์: ${repair.deviceModel}\nสถานะ: ${status}${price ? `\nราคา: ${price.toLocaleString("th-TH")} บาท` : ""}\nดูรายละเอียด: ${statusUrl}\n\nรับแจ้งเตือนอัตโนมัติ ส่ง: LINK ${repair.id} ตามด้วยเลขท้ายเบอร์โทร 4 หลัก`);
+      if (isPhone) await linkCustomerLine(repair.customerId, event.source.userId);
+      await replyLineText(event.replyToken, `พบงานซ่อมล่าสุด\n#${repair.id}\nอุปกรณ์: ${repair.deviceModel}\nสถานะ: ${status}${price ? `\nราคา: ${price.toLocaleString("th-TH")} บาท` : ""}\nดูรายละเอียด: ${statusUrl}${isPhone ? "\n\nเชื่อมบัญชี LINE แล้ว ครั้งต่อไปกดเช็กสถานะได้เลย" : `\n\nรับแจ้งเตือนอัตโนมัติ ส่ง: LINK ${repair.id} ตามด้วยเลขท้ายเบอร์โทร 4 หลัก`}`);
       return;
     }
     const match = text.match(/^(?:LINK|ผูก)\s+(REP-[A-Z0-9-]+)\s+(\d{4})$/i);

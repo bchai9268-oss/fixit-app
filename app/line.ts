@@ -102,7 +102,13 @@ export async function installDefaultRichMenu(origin: string, imageBytes?: ArrayB
   let x = 0;
   const areas = cellWidths.map((cellWidth, index) => {
     const menuCommands = ["แจ้งซ่อม", "เช็กสถานะ", "ชำระเงิน", "ติดต่อร้าน"];
-    const area = { bounds: { x, y: 0, width: cellWidth, height }, action: { type: "message", label: menuCommands[index], text: menuCommands[index] } };
+    const actions = [
+      { type: "uri", label: menuCommands[index], uri: new URL("/repair/new?device=phone&from=line", origin).toString() },
+      { type: "message", label: menuCommands[index], text: menuCommands[index] },
+      { type: "uri", label: menuCommands[index], uri: new URL("/payment", origin).toString() },
+      { type: "message", label: menuCommands[index], text: menuCommands[index] },
+    ];
+    const area = { bounds: { x, y: 0, width: cellWidth, height }, action: actions[index] };
     x += cellWidth;
     return area;
   });
@@ -145,7 +151,9 @@ export async function installAdminRichMenu(origin: string, imageBytes?: ArrayBuf
   const labels = ["แจ้งซ่อม", "เช็กสถานะ", "ชำระเงิน", "หน้าแอดมิน"];
   const areas = labels.map((label, index) => ({
     bounds: { x: index * cellWidth, y: 0, width: cellWidth, height },
-    action: { type: "message", label, text: label },
+    action: index === 3
+      ? { type: "uri", label, uri: new URL("/admin", origin).toString() }
+      : { type: "message", label, text: label },
   }));
   const lineError = async (response: Response, step: string) => {
     const detail = (await response.text()).slice(0, 500);
