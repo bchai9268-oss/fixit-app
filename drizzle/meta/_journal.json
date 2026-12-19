@@ -57,6 +57,13 @@
       "when": 1788179389107,
       "tag": "0007_news_images",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797709031300,
+      "tag": "0008_line_chat_turns",
+      "breakpoints": true
     }
   ]
 }

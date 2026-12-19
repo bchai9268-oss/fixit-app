@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 /**
  * Minimal local declarations for the Cloudflare runtime module.
  * Vinext supplies the real bindings at build/deploy time; these declarations
@@ -17,7 +19,7 @@ declare module "cloudflare:workers" {
 
 interface WorkersAI {
   run(model: string, input: {
-    messages: { role: "system" | "user"; content: string }[];
+    messages: { role: "system" | "user" | "assistant"; content: string }[];
     max_tokens: number;
     temperature: number;
   }): Promise<{ choices?: { message?: { content?: string } }[]; response?: string }>;

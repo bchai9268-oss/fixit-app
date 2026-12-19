@@ -177,6 +177,21 @@ export const reviews = sqliteTable(
   (table) => [index("idx_reviews_status_created_at").on(table.status, table.createdAt)],
 );
 
+export const lineChatTurns = sqliteTable(
+  "line_chat_turns",
+  {
+    id: integer("id").primaryKey(),
+    chatKey: text("chat_key").notNull(),
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [
+    index("idx_line_chat_recent").on(table.chatKey, table.id),
+    index("idx_line_chat_expiry").on(table.createdAt),
+  ],
+);
+
 export const newsPosts = sqliteTable(
   "news_posts",
   {
