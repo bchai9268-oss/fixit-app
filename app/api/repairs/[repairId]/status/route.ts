@@ -11,12 +11,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ re
   try {
     const { repairId } = await params;
     const repair = await updateRepairStatus(decodeURIComponent(repairId), body.status as (typeof repairStatuses)[number], body.note);
-    if (repair?.lineUserId) {
+    if (repair) {
       try {
-        const notification = await notifyRepairStatus(repair);
-        await recordNotification(repair.id, "line", notification.ok ? "sent" : `failed:${notification.error ?? "unknown"}`);
+        const notification = await notifyRepairStatus(repair, new URL(request.url).origin, body.note);
+        const notificationStatus = notification.ok ? "sent" : notification.error === "not-linked" ? "skipped:not-linked" : `failed:${notification.error ?? "unknown"}`;
+        await recordNotification(repair.id, "line-customer", notificationStatus);
+        if (!notification.ok && notification.error !== "not-linked") console.error("LINE customer status notification failed", notification.error);
       } catch (notificationError) {
-        console.error("LINE status notification failed", notificationError);
+        console.error("LINE customer status notification failed", notificationError);
       }
     }
     if (repair?.status === "completed") {

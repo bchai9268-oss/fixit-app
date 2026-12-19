@@ -304,6 +304,8 @@ test("supports customer repair photos, LINE notification audit logs, exports, an
   assert.match(repairsRoute, /multipart\/form-data|uploadToCloudinary|addRepairMedia/);
   assert.match(wizard, /new FormData()|type="file"|photoHelp/);
   assert.match(statusRoute + paymentRoute + quoteRoute + repairsRoute, /recordNotification/);
+  assert.match(statusRoute, /line-customer|new URL\(request\.url\)\.origin|body\.note/);
+  assert.match(await readFile(new URL("../app/line.ts", import.meta.url), "utf8"), /อัปเดตงานซ่อม|สถานะใหม่|repair\/status/);
   assert.match(exportRoute, /text\/csv|fixit-repairs|fixit-payments/);
   assert.match(backupRoute, /TABLES|RESTORE_FIXIT_DB|Content-Disposition/);
   assert.match(dashboard, /ดาวน์โหลดงานซ่อม CSV|สำรองฐานข้อมูล D1/);

@@ -87,10 +87,12 @@ const statusMessages: Record<string, string> = {
   completed: "งานซ่อมเสร็จสิ้นแล้ว / Repair completed",
 };
 
-export async function notifyRepairStatus(repair: { id: string; deviceModel: string; status: string; lineUserId: string | null }) {
+export async function notifyRepairStatus(repair: { id: string; deviceModel: string; status: string; lineUserId: string | null }, origin?: string, note?: string) {
   if (!repair.lineUserId) return { ok: false, error: "not-linked" };
   const status = statusMessages[repair.status] ?? repair.status;
-  return sendLineTextTo(repair.lineUserId, `FixIt Online\n#${repair.id}\n${repair.deviceModel}\n${status}`);
+  const detail = note?.trim() ? `\nรายละเอียด: ${note.trim().slice(0, 500)}` : "";
+  const statusUrl = origin ? `\nดูรายละเอียด: ${new URL(`/repair/status/${encodeURIComponent(repair.id)}`, origin).toString()}` : "";
+  return sendLineTextTo(repair.lineUserId, `🔔 อัปเดตงานซ่อม\n#${repair.id}\n${repair.deviceModel}\nสถานะใหม่: ${status}${detail}${statusUrl}`);
 }
 
 export async function installDefaultRichMenu(origin: string, imageBytes?: ArrayBuffer): Promise<{ ok: boolean; error?: string; richMenuId?: string }> {
