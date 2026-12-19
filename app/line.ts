@@ -58,10 +58,17 @@ export function isAdminLineUser(userId: string): boolean {
   return Boolean(userId && defaultRecipient() && userId === defaultRecipient());
 }
 
-export async function replyLineText(replyToken: string, text: string): Promise<boolean> {
+export async function replyLineText(replyToken: string, text: string, suggestions: string[] = []): Promise<boolean> {
   const token = channelToken();
   if (!token) return false;
-  const response = await fetch("https://api.line.me/v2/bot/message/reply", { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ replyToken, messages: [{ type: "text", text: text.slice(0, 5000) }] }) });
+  const quickReply = suggestions.length ? {
+    items: suggestions.map(label => ({ type: "action", action: { type: "message", label, text: label } })),
+  } : undefined;
+  const response = await fetch("https://api.line.me/v2/bot/message/reply", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ replyToken, messages: [{ type: "text", text: text.slice(0, 5000), quickReply }] }),
+  });
   return response.ok;
 }
 

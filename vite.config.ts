@@ -18,6 +18,8 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
+  // Local development must not send messages to a remote model or consume quota.
+  ...(isCloudflareDeploy ? { ai: { binding: "AI" } } : {}),
   d1_databases: d1
     ? [
         {

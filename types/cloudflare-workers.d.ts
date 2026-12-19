@@ -4,13 +4,23 @@
  * keep editor and `tsc --noEmit` checks usable in a plain Node workspace.
  */
 declare module "cloudflare:workers" {
+  export function waitUntil(promise: Promise<unknown>): void;
   export const env: {
     [key: string]: unknown;
+    AI?: WorkersAI;
     DB?: D1Database;
     UPLOADS?: R2Bucket;
     ASSETS?: Fetcher;
     IMAGES?: unknown;
   };
+}
+
+interface WorkersAI {
+  run(model: string, input: {
+    messages: { role: "system" | "user"; content: string }[];
+    max_tokens: number;
+    temperature: number;
+  }): Promise<{ choices?: { message?: { content?: string } }[]; response?: string }>;
 }
 
 interface D1PreparedStatement {
