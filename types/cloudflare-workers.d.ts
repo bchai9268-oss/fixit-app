@@ -10,6 +10,7 @@ declare module "cloudflare:workers" {
   export const env: {
     [key: string]: unknown;
     AI?: WorkersAI;
+    TAVILY_API_KEY?: string;
     DB?: D1Database;
     UPLOADS?: R2Bucket;
     ASSETS?: Fetcher;

@@ -11,7 +11,8 @@ type LineEvent = { type?: string; replyToken?: string; source?: { type?: string;
 export async function GET() {
   const memory = env.DB ? await ensureLineMemory(env.DB).then(() => true, () => false) : false;
   const ai = env.LINE_AI_ENABLED !== "0" && typeof env.AI?.run === "function";
-  return Response.json({ memory, ai }, {
+  const searchConfigured = ai && Boolean(env.TAVILY_API_KEY?.trim());
+  return Response.json({ memory, ai, searchConfigured }, {
     status: memory && ai ? 200 : 503,
     headers: { "Cache-Control": "no-store" },
   });
@@ -127,6 +128,7 @@ async function handleMessage(text: string, userId: string, replyToken: string, s
   const reply = await assistantReply(question, {
     origin: siteOrigin,
     ai: env.LINE_AI_ENABLED === "0" ? undefined : env.AI,
+    searchKey: env.TAVILY_API_KEY?.trim(),
     recent: memory?.recent,
     latest: () => findLatestRepairByLineUserId(userId),
     preview: Boolean(preview),
