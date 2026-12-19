@@ -76,6 +76,9 @@ export default function AdminDashboard({ admin, initialJobs, initialPayments, in
     </div>
     <aside className="repair-sidebar"><a className="online-brand" href="/"><span className="online-logo">🔧</span><strong>FixIt Online</strong></a><nav>
       <button className={tab==="reports"?"selected":""} onClick={()=>setTab("reports")}>📊 <span>รายงานภาพรวม</span></button>
+      <a className="admin-export-link" href="/api/admin/export?type=repairs">ดาวน์โหลดงานซ่อม CSV</a>
+      <a className="admin-export-link" href="/api/admin/export?type=payments">ดาวน์โหลดชำระเงิน CSV</a>
+      <a className="admin-export-link" href="/api/admin/backup">สำรองฐานข้อมูล D1</a>
       <button className={tab==="queue"?"selected":""} onClick={()=>setTab("queue")}>📋 <span>จัดการงานซ่อม</span></button>
       <button className={tab==="warranties"?"selected":""} onClick={()=>setTab("warranties")}>🛡️ <span>ศูนย์รับประกัน</span></button>
       <button className={tab==="payments"?"selected":""} onClick={()=>setTab("payments")}>💳 <span>ตรวจสอบการชำระเงิน</span></button>

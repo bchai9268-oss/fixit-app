@@ -22,6 +22,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ re
     if (repair?.status === "completed") {
       try {
         const notification = await sendLineText(`🎉 งานซ่อมเสร็จแล้ว\n#${repair.id}`);
+        await recordNotification(repair.id, "line-admin", notification.ok ? "sent" : `failed:${notification.error ?? "unknown"}`);
         if (!notification.ok) console.error("LINE admin completion notification failed", notification.error);
       } catch (error) {
         console.error("LINE admin completion notification failed", error);

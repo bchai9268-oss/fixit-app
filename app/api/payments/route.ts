@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { createPayment } from "../../payments";
-import { getRepair } from "../../repairs";
+import { getRepair, recordNotification } from "../../repairs";
 import { sendLineText } from "../../line";
 
 const allowedTypes = new Set(["image/jpeg", "image/png"]);
@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     const payment = await createPayment({ repairId: repair.id, amount: repair.finalPrice, method, slipKey: key, originalName: slip.name.slice(0, 180), contentType: slip.type });
     try {
       const notification = await sendLineText(`💳 มีหลักฐานการชำระเงินใหม่\n#${repair.id}`);
+      await recordNotification(repair.id, "line-admin", notification.ok ? "sent" : `failed:${notification.error ?? "unknown"}`);
       if (!notification.ok) console.error("LINE admin payment notification failed", notification.error);
     } catch (error) {
       console.error("LINE admin payment notification failed", error);

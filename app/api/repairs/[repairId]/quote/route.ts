@@ -1,4 +1,4 @@
-import { respondToQuote } from "../../../../repairs";
+import { recordNotification, respondToQuote } from "../../../../repairs";
 import { sendLineText } from "../../../../line";
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ repairId: string }> }) {
@@ -11,6 +11,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ re
   if (repair) {
     try {
       const notification = await sendLineText(`${decision === "approved" ? "✅ ลูกค้าอนุมัติราคา" : "⚠️ ลูกค้าปฏิเสธราคา"}\n#${repair.id}`);
+      await recordNotification(repair.id, "line-admin", notification.ok ? "sent" : `failed:${notification.error ?? "unknown"}`);
       if (!notification.ok) console.error("LINE admin quote notification failed", notification.error);
     } catch (error) {
       console.error("LINE admin quote notification failed", error);

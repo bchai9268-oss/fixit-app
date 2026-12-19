@@ -289,3 +289,22 @@ test("validates repair lookup and collects detailed device information", async (
   assert.match(wizard, /const brands|customDevice|otherBrand|deviceDetailsComplete/);
   await access(new URL("../public/storefront-infographic.png", import.meta.url));
 });
+
+test("supports customer repair photos, LINE notification audit logs, exports, and D1 backups", async () => {
+  const [repairsRoute, wizard, statusRoute, paymentRoute, quoteRoute, exportRoute, backupRoute, dashboard] = await Promise.all([
+    readFile(new URL("../app/api/repairs/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/repair/new/RepairWizard.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/repairs/[repairId]/status/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/payments/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/repairs/[repairId]/quote/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/admin/export/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/api/admin/backup/route.ts", import.meta.url), "utf8"),
+    readFile(new URL("../app/admin/AdminDashboard.tsx", import.meta.url), "utf8"),
+  ]);
+  assert.match(repairsRoute, /multipart\/form-data|uploadToCloudinary|addRepairMedia/);
+  assert.match(wizard, /new FormData()|type="file"|photoHelp/);
+  assert.match(statusRoute + paymentRoute + quoteRoute + repairsRoute, /recordNotification/);
+  assert.match(exportRoute, /text\/csv|fixit-repairs|fixit-payments/);
+  assert.match(backupRoute, /TABLES|RESTORE_FIXIT_DB|Content-Disposition/);
+  assert.match(dashboard, /ดาวน์โหลดงานซ่อม CSV|สำรองฐานข้อมูล D1/);
+});
